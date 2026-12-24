@@ -58,6 +58,7 @@ body{background:linear-gradient(135deg,#fff3c4,#ffd9e8,#cdeffc) fixed}
 <div class="card"><b>Joueurs</b>
 <div class="row" id="np"></div><div id="names"></div></div>
 <button class="p" style="width:100%" onclick="start()">Commencer</button>
+<button style="width:100%;margin-top:8px" onclick="showHistory()">📜 Historique des parties</button>
 <p class="mut">Cible dessinée : posez le doigt sur la cible, une loupe apparaît, glissez jusqu’à l’endroit exact où la fléchette est plantée puis relâchez. Caméra : posez l’iPhone sur le trépied, calibrez le cercle, puis touchez l’endroit sur l’image. Le clavier reste disponible en secours. L’écran reste allumé pendant la partie.</p>
 </div>
 <div id="game" class="hide">
@@ -137,11 +138,11 @@ function start(){
 const mode=$("mode").value,names=[...document.querySelectorAll(".nm")].map((i,k)=>i.value.trim()||"Joueur "+(k+1));
 ls("fl_names",[...document.querySelectorAll(".nm")].map(i=>i.value.trim()));
 ls("fl_prefs",{mode,dOut:$("dout").checked,auto:$("auto").checked,np,view:$("view").value});
-S={mode,view:$("view").value,dOut:$("dout").checked,auto:$("auto").checked,cur:0,win:-1,turn:{n:0,pts:0,start:0,darts:[],pos:[]},hist:[],
+S={mode,view:$("view").value,dOut:$("dout").checked,auto:$("auto").checked,cur:0,win:-1,turn:{n:0,pts:0,start:0,darts:[],pos:[]},hist:[],log:[],
 pl:names.map(n=>({n,score:isNaN(+mode)?0:+mode,mk:{},pts:0,tg:0,nd:0,miss:0,dbl:0,visits:[]}))};
 openGame(true);
 }
-function resume(){const g=ls("fl_game");if(!g)return;S=g;S.hist=[];if(!S.view)S.view="board";openGame(false)}
+function resume(){const g=ls("fl_game");if(!g)return;S=g;S.hist=[];S.log=S.log||[];if(!S.view)S.view="board";openGame(false)}
 function openGame(calib){
 $("setup").classList.add("hide");$("game").classList.remove("hide");$("stats").classList.add("hide");
 buildKp();render();applyView(calib);hideVisit();$("dart").classList.add("hide");wake();
@@ -155,7 +156,7 @@ function mm(m){mult=m;[1,2,3].forEach(k=>$("m"+k).classList.toggle("on",k==m))}
 function man(v){let m=mult;if(v==25&&m==3)m=2;if(v==0)m=1;throwDart(v,m,null);mm(1)}
 function clearAuto(){if(autoT){clearTimeout(autoT);autoT=null}}
 function snap(){S.hist.push(JSON.stringify({...S,hist:null}));if(S.hist.length>80)S.hist.shift()}
-function undo(){if(!S||!S.hist.length)return;clearAuto();const h=S.hist.pop(),o=JSON.parse(h);o.hist=S.hist;S=o;
+function undo(){if(!S||!S.hist.length)return;clearAuto();if(S.fin){const H=ls("fl_hist")||[];H.shift();ls("fl_hist",H)}const h=S.hist.pop(),o=JSON.parse(h);o.hist=S.hist;S=o;
 hideVisit();$("dart").classList.add("hide");$("stats").classList.add("hide");render();draw();toast("Annulé")}
 function throwDart(v,m,pos){
 if(S.win>=0)return;const t=S.turn;if(t.n>=3){toast("Passez au joueur suivant");return}
@@ -166,14 +167,14 @@ if(!isNaN(+S.mode)){
 const ns=p.score-s,bust=ns<0||(S.dOut&&(ns==1||(ns==0&&m!=2)));
 if(bust){const rs=t.start;showDart("Bust !");p.score=rs;endTurn(true);showVisit("Bust !\nReste : "+rs,4);say("Bust. Il vous reste "+rs);return}
 p.score=ns;t.pts+=s;
-if(ns==0){p.visits.push(t.pts);S.win=S.cur;render();draw();showStats(true);return}
+if(ns==0){p.visits.push(t.pts);logVisit(false);S.win=S.cur;render();draw();showStats(true);return}
 }else if(S.mode=="cricket"){
 if(CK.includes(v)){for(let i=0;i<m;i++){const o=S.pl.filter((q,k)=>k!=S.cur);
 if((p.mk[v]||0)<3)p.mk[v]=(p.mk[v]||0)+1;else if(o.some(q=>(q.mk[v]||0)<3))p.pts+=v}}
 const closed=CK.every(k=>(p.mk[k]||0)>=3),mx=Math.max(0,...S.pl.filter((q,k)=>k!=S.cur).map(q=>q.pts));
-if(closed&&p.pts>=mx){S.win=S.cur;render();draw();showStats(true);return}
+if(closed&&p.pts>=mx){logVisit(false);S.win=S.cur;render();draw();showStats(true);return}
 }else{
-const seq=p.tg<20?p.tg+1:25;if(v==seq){p.tg++;if(p.tg>=21){S.win=S.cur;render();draw();showStats(true);return}}
+const seq=p.tg<20?p.tg+1:25;if(v==seq){p.tg++;if(p.tg>=21){logVisit(false);S.win=S.cur;render();draw();showStats(true);return}}
 }
 render();draw();
 if(t.n==3){announceVisit(p,t,sp);if(S.auto){clearAuto();autoT=setTimeout(()=>{autoT=null;nextP()},4000)}}else say(sp);
@@ -181,8 +182,11 @@ if(t.n==3){announceVisit(p,t,sp);if(S.auto){clearAuto();autoT=setTimeout(()=>{au
 function endTurn(bust){
 clearAuto();const t=S.turn,p=S.pl[S.cur];
 if(!isNaN(+S.mode)&&t.n>0)p.visits.push(bust?0:t.pts);
+if(t.n>0)logVisit(bust);
 S.cur=(S.cur+1)%S.pl.length;S.turn={n:0,pts:0,start:0,darts:[],pos:[]};render();draw();
 }
+function logVisit(bust){const t=S.turn,p=S.pl[S.cur];S.log=S.log||[];
+S.log.push({p:S.cur,d:t.darts.slice(),pts:bust?0:t.pts,r:p.score,b:!!bust,c:S.mode=="cricket"?p.pts:p.tg})}
 function nextP(){if(!S||S.win>=0)return;clearAuto();hideVisit();snap();endTurn(false)}
 function render(){
 $("board").innerHTML=S.pl.map((p,i)=>{
@@ -275,14 +279,34 @@ if(!isBoard()&&cal&&e.buttons){const p=pt(e);B.x=p[0];B.y=p[1];draw()}});
 cv.addEventListener("pointerup",e=>{if(!aim)return;const p=aim;aim=null;const[v,m]=hit(p);throwDart(v,m,p);draw()});
 cv.addEventListener("pointercancel",()=>{if(aim){aim=null;$("dart").classList.add("hide");draw()}});
 /* Statistiques */
-function showStats(end){if(end&&S.win>=0&&!S.fin){S.fin=1;clearAuto();showVisit("Victoire !",5);say("Victoire de "+S.pl[S.win].n);confetti();ls("fl_game",null)}
+function showStats(end){if(end&&S.win>=0&&!S.fin){S.fin=1;clearAuto();showVisit("Victoire !",5);say("Victoire de "+S.pl[S.win].n);confetti();ls("fl_game",null);saveGame()}
 const el=$("stats");el.classList.remove("hide");const x=!isNaN(+S.mode);
 const rows=S.pl.map((p,i)=>{const v=p.visits.concat(i==S.cur&&S.win<0&&S.turn.n?[S.turn.pts]:[]),avg=x&&p.nd?((+S.mode-p.score)/p.nd*3).toFixed(1):"–";
 return `<tr><td>${S.win==i?"🏆 ":""}${esc(p.n)}</td><td>${p.nd}</td>${x?`<td>${avg}</td><td>${Math.max(0,...v)}</td><td>${v.filter(a=>a>=100).length}</td><td>${v.filter(a=>a==180).length}</td>`:`<td>${p.pts||"–"}</td>`}<td>${p.dbl}</td><td>${p.miss}</td></tr>`}).join("");
 el.innerHTML=`<b>${end&&S.win>=0?"🏆 "+esc(S.pl[S.win].n)+" gagne !":"Statistiques"}</b><table><tr><th>Joueur</th><th>Fl.</th>${x?"<th>Moy/3</th><th>Max</th><th>100+</th><th>180</th>":"<th>Pts</th>"}<th>Dbl</th><th>Raté</th></tr>${rows}</table>
-<p class="mut">Moy/3 = moyenne par volée de 3 fléchettes. Max = meilleure volée.</p>${end?`<button class="p" style="width:100%" onclick="newGame()">Nouvelle partie</button>`:""}`;
+<p class="mut">Moy/3 = moyenne par volée de 3 fléchettes. Max = meilleure volée.</p>${visitTable(x)}${histTable()}${end?`<button class="p" style="width:100%" onclick="newGame()">Nouvelle partie</button>`:""}`;
 el.scrollIntoView&&el.scrollIntoView({behavior:"smooth"});
 }
+const MODES={cricket:"Cricket",horloge:"Tour de l’horloge"};
+/* Détail par volée */
+function visitTable(x){
+const L=S.log||[];if(!L.length)return `<p><b>Par volée</b></p><p class="mut">Aucune volée terminée pour l’instant.</p>`;
+const rows=L.map((e,k)=>`<tr><td>${k+1}</td><td style="text-align:left">${esc(S.pl[e.p].n)}</td><td>${e.d.join(" ")}</td>${x?`<td>${e.b?"Bust":e.pts}</td><td>${e.r}</td>`:`<td>${S.mode=="cricket"?e.c:(e.c>=20?"Bull":e.c+1)}</td>`}</tr>`).reverse().join("");
+return `<p><b>Par volée</b> <span class="mut">(la plus récente en haut)</span></p><table><tr><th>N°</th><th style="text-align:left">Joueur</th><th>Fléchettes</th>${x?"<th>Points</th><th>Reste</th>":`<th>${S.mode=="cricket"?"Pts":"Cible"}</th>`}</tr>${rows}</table>`}
+/* Historique par partie */
+function saveGame(){
+const x=!isNaN(+S.mode),H=ls("fl_hist")||[];
+H.unshift({date:Date.now(),mode:S.mode,dOut:!!S.dOut,win:S.win,pl:S.pl.map(p=>({n:p.n,nd:p.nd,avg:x&&p.nd?+((+S.mode-p.score)/p.nd*3).toFixed(1):null,best:x?Math.max(0,...p.visits):null,pts:x?null:p.pts}))});
+ls("fl_hist",H.slice(0,50))}
+function histTable(){
+const H=ls("fl_hist")||[];if(!H.length)return `<p><b>Par partie</b></p><p class="mut">Aucune partie terminée enregistrée.</p>`;
+const rows=H.map(g=>{const d=new Date(g.date),w=g.pl[g.win];
+const det=g.pl.map(p=>esc(p.n)+" : "+p.nd+" fl."+(p.avg!=null?", moy "+p.avg+", max "+p.best:g.mode=="cricket"?", "+p.pts+" pts":"")).join("<br>");
+return `<tr><td>${d.toLocaleDateString("fr-FR")}<br><span class="mut">${d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</span></td><td>${MODES[g.mode]||g.mode}${g.dOut?"<br><span class=\"mut\">double</span>":""}</td><td>🏆 ${w?esc(w.n):"?"}</td><td style="text-align:left;font-size:13px">${det}</td></tr>`}).join("");
+return `<p><b>Par partie</b> <span class="mut">(${H.length} dernière${H.length>1?"s":""})</span></p><table><tr><th>Date</th><th>Jeu</th><th>Gagnant</th><th style="text-align:left">Détail</th></tr>${rows}</table>
+<button style="width:100%;margin-top:8px" onclick="clearHist()">Effacer l’historique</button>`}
+function clearHist(){if(!confirm("Effacer tout l’historique des parties ?"))return;ls("fl_hist",null);if(S&&$("setup").classList.contains("hide"))showStats(false);else showHistory()}
+function showHistory(){const el=$("stats");el.classList.remove("hide");el.innerHTML=`<b>📜 Historique des parties</b>${histTable()}`;el.scrollIntoView&&el.scrollIntoView({behavior:"smooth"})}
 </script>
 </body>
 </html>
