@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Mes Budgets</title>
+    <title>Budget Serge</title>
     <meta name="robots" content="noindex">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Mes Budgets">
+    <meta name="apple-mobile-web-app-title" content="Budget Serge">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="theme-color" content="#FFEFE0">
     <meta name="format-detection" content="telephone=no">
@@ -364,24 +364,24 @@ html body { padding-top: calc(1rem + env(safe-area-inset-top)); }
 <body class="p-4 max-w-md mx-auto min-h-screen pb-12">
     <div id="install" hidden>
         <img src="icon-180.png" alt="">
-        <h1>Installe Mes Budgets sur ton iPhone</h1>
+        <h1>Installe Budget Serge sur ton iPhone</h1>
         <p>À faire une seule fois. Ouvre cette page dans <b>Safari</b>, puis :</p>
         <ol>
             <li>Touche le bouton <b>Partager</b> (un carré avec une flèche vers le haut). S’il n’est pas visible, touche d’abord les <b>trois points</b> en bas.</li>
             <li>Fais défiler et choisis <b>Sur l’écran d’accueil</b>.</li>
             <li>Laisse <b>Ouvrir comme app web</b> activé si l’iPhone le propose, puis touche <b>Ajouter</b>.</li>
-            <li>Ferme Safari et ouvre <b>Mes Budgets</b> avec sa nouvelle icône.</li>
+            <li>Ferme Safari et ouvre <b>Budget Serge</b> avec sa nouvelle icône.</li>
         </ol>
         <p>Tes données resteront uniquement sur ton iPhone.</p>
     </div>
-    <div id="boot" role="status"><b>Mes Budgets</b><span id="boot-msg">Chargement de tes données…</span></div>
+    <div id="boot" role="status"><b>Budget Serge</b><span id="boot-msg">Chargement de tes données…</span></div>
 
     <!-- Header -->
     <div class="mb-4 flex justify-between items-center">
         <div class="flex items-center gap-2">
             <div>
                 <p class="text-xs text-gray-500 font-medium">Bonjour 👋</p>
-                <h1 class="text-2xl font-bold text-slate-800">Mes Budgets</h1>
+                <h1 class="text-2xl font-bold text-slate-800">Budget Serge</h1>
                 <p id="app-version-label" class="text-xs font-medium mt-0.5">V79 – Budget<br>26/12/2026 – 07h48</p>
             </div>
             <button id="global-alert-badge" onclick="switchTab('historique')" class="hidden items-center justify-center w-8 h-8 rounded-full text-lg animate-pulse" title="Voir les alertes">⚠️</button>
@@ -1697,7 +1697,7 @@ html body { padding-top: calc(1rem + env(safe-area-inset-top)); }
 
         // --- Enregistrement : uniquement sur cet iPhone ---
         const store = (() => {
-            let ok = true; const L = window.localStorage;
+            let ok = true; const N = 'serge:', B = window.localStorage, L = { getItem: k => B.getItem(N + k), setItem: (k, v) => B.setItem(N + k, v), removeItem: k => B.removeItem(N + k) };
             const badge = (t, bad) => { const b = document.getElementById('sync-status'); if (!b) return; b.textContent = t; b.classList.toggle('bad', !!bad); };
             const hour = () => new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
             return {
@@ -1711,7 +1711,7 @@ html body { padding-top: calc(1rem + env(safe-area-inset-top)); }
             };
         })();
         // Deux fenêtres ouvertes en même temps : on reprend toujours la dernière version enregistrée
-        window.addEventListener('storage', e => { if (e.key === 'mon_budget_data_v77_securite' && !uiOpen && !v58Busy) loadData(); });
+        window.addEventListener('storage', e => { if (e.key === 'serge:mon_budget_data_v77_securite' && !uiOpen && !v58Busy) loadData(); });
 
         // --- Fichiers (JSON, TXT, Excel) : feuille de partage de l'iPhone ---
         const MIME = { json: 'application/json', txt: 'text/plain', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
