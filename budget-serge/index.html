@@ -383,6 +383,33 @@ html body .shops button.more, #ticket .shops button.more { background: none; tex
 #tk-others-wrap { font-size: 14px; display: grid; gap: 6px; } #tk-others { display: flex; flex-wrap: wrap; gap: 8px; }
 #ticket button { min-height: 48px !important; border-radius: 14px; font-size: 16px; font-weight: 700; background: #E8ECF1; color: #0F172A; padding: 0 14px; } #ticket button.tk-ok { background: #C54B00; color: #fff; }
 .tk-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+/* affichage simple */
+#simple, #simple-nav { display: none; }
+#to-simple { display: block; width: 100%; margin: 0 0 12px; background: #fff; border: 1px solid #F0C9A6; border-radius: 14px; color: #7C2D12; font-size: 15px; font-weight: 700; }
+body.simple :is([id^=tab-]:not([id^=tab-btn]), #budget-nav, #backup-reminder, #budget-period-label, #to-simple, #p78-global-alert) { display: none !important; }
+body.simple > div.mb-4.flex.justify-between.items-center button { display: none; }
+body.simple #simple { display: grid; gap: 14px; } #simple *, #wiz *, #mode-ask * { min-width: 0; }
+body.simple #simple-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: 100%; max-width: 480px; z-index: 40; background: #fff; padding: 7px 8px calc(10px + env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; box-shadow: 0 -4px 22px #0f172a26; }
+#simple-nav button { display: grid; justify-items: center; align-content: center; min-height: 56px; border-radius: 14px; font-size: 13px; font-weight: 700; color: #334155; } #simple-nav span { font-size: 20px; } #simple-nav button.on { background: #C54B00; color: #fff; }
+.s-card, .s-hero { border-radius: 22px; padding: 18px; background: #fff; box-shadow: 0 2px 10px #0f172a14; color: #0F172A; display: grid; gap: 12px; font-size: 16px; line-height: 1.4; }
+details.s-card { display: block; } details.s-card > * + * { margin-top: 12px; } .s-card summary { font-weight: 700; min-height: 28px; cursor: pointer; }
+.s-card h2 { font-size: 19px; font-weight: 800; line-height: 1.25; } .s-card p { color: #475569; }
+.s-call { background: #06222E; color: #fff; } .s-call p { color: #D7E3EA; }
+.s-hero { background: #C54B00; color: #fff; text-align: center; gap: 4px; padding: 26px 16px; font-size: 18px; } .s-hero strong { font-size: clamp(38px, 12vw, 54px); line-height: 1.1; font-weight: 800; white-space: nowrap; } .s-hero small { font-size: 15px; margin-top: 6px; } .s-hero.bad { background: #9F1239; }
+html body :is(#simple, #wiz, #mode-ask) button { min-height: 50px; border-radius: 14px; background: #E8ECF1; color: #0F172A; font-size: 16px; font-weight: 700; padding: 8px 12px; } html body :is(#simple, #wiz, #mode-ask) button.s-main { background: #C54B00; color: #fff; } html body #simple .s-call button.s-main { background: #fff; color: #06222E; }
+.s-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.s-line { display: flex; justify-content: space-between; gap: 12px; } .s-line b { text-align: right; } .s-line.total { border-top: 1px solid #CBD5E1; padding-top: 10px; font-size: 17px; font-weight: 800; } .s-line.bad b { color: #9F1239; }
+.s-bank { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .s-bank strong { font-size: 28px; font-weight: 800; white-space: nowrap; }
+.s-op { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 8px; align-items: center; border-top: 1px solid #E2E8F0; padding-top: 12px; } .s-op i { font-style: normal; font-size: 22px; } .s-op div { display: grid; overflow-wrap: anywhere; } .s-op small { color: #64748B; font-size: 14px; font-weight: 400; } .s-op > b { white-space: nowrap; } .s-op .plus { color: #15803D; }
+html body #simple .s-ok { grid-column: 2 / -1; background: #DCF3E3; color: #14532D; min-height: 46px; } html body #simple button.s-tap { background: none; border-radius: 0; text-align: left; padding: 12px 0 0; width: 100%; font-weight: 400; } .s-tap b { font-weight: 700; }
+.s-bud { display: grid; gap: 6px; } .s-bar { height: 10px; border-radius: 9px; background: #E8ECF1; overflow: hidden; } .s-bar i { display: block; height: 100%; background: #15803D; } .s-bar i.bad { background: #BE123C; }
+#wiz, #mode-ask { position: fixed; inset: 0; z-index: 160; background: #FFEFE0; color: #0F172A; overflow: auto; font-size: 17px; line-height: 1.45; } #wiz[hidden], #mode-ask[hidden] { display: none; }
+.s-wiz { max-width: 480px; margin: auto; padding: calc(20px + env(safe-area-inset-top)) 20px calc(30px + env(safe-area-inset-bottom)); display: grid; gap: 16px; } #wiz h1, #mode-ask h1 { font-size: 27px; font-weight: 800; line-height: 1.2; color: #7C2D12; }
+.s-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .s-steps i { height: 8px; border-radius: 9px; background: #F3CDAE; } .s-steps i.on { background: #C54B00; }
+.s-ask { background: #fff; border-radius: 18px; padding: 14px; display: grid; gap: 10px; } .s-euro { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; } .s-ask input:not([type=checkbox]) { border: 1px solid #94A3B8; border-radius: 12px; padding: 10px 12px; width: 100%; background: #fff; } html body .s-euro input { font-size: 22px !important; font-weight: 800; } .s-tick { display: flex; align-items: center; gap: 10px; font-size: 16px; min-height: 32px; }
+#mode-ask { display: grid; place-items: center; padding: 24px; } #mode-ask > div { max-width: 420px; display: grid; gap: 16px; }
+#toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 140; width: calc(100% - 32px); max-width: 440px; background: #06222E; color: #fff; border-radius: 16px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; } #toast button { color: #FFC39A; font-weight: 800; padding: 0 8px; }
+.ui-ask form > button { width: 100%; }
 </style>
 </head>
 <body class="p-4 max-w-md mx-auto min-h-screen pb-12">
@@ -401,6 +428,14 @@ html body .shops button.more, #ticket .shops button.more { background: none; tex
             <button type="button" class="tk-ok" onclick="saveTicket()">Enregistrer la dépense</button>
             <div class="tk-two"><button type="button" id="tk-again" onclick="tk('file').value='';tk('file').click()">Reprendre</button><button type="button" onclick="closeTicket()">Annuler</button></div>
         </div>
+    </div></div>
+    <div id="wiz" hidden role="dialog" aria-modal="true" aria-label="Guide de réglage"></div>
+    <div id="mode-ask" hidden role="dialog" aria-modal="true"><div>
+        <h1>Nouveau : un affichage plus simple</h1>
+        <p>Un grand chiffre qui dit combien il te reste, 4 onglets et des mots de tous les jours.</p>
+        <p>Tes données ne changent pas. Tu peux revenir à l’affichage complet quand tu veux.</p>
+        <button type="button" class="s-main" onclick="setMode(true)">Essayer l’affichage simple</button>
+        <button type="button" onclick="setMode(false)">Garder l’affichage actuel</button>
     </div></div>
     <div id="install" hidden>
         <img src="icon-180.png" alt="">
@@ -433,6 +468,9 @@ html body .shops button.more, #ticket .shops button.more { background: none; tex
 
     <p id="budget-period-label" class="mb-3 text-sm font-bold rounded-xl px-3 py-2 bg-orange-50 text-orange-800 border border-orange-200" aria-live="polite">Mois budgétaire ouvert : —</p>
 
+    <button id="to-simple" type="button" onclick="setMode(true)">🙂 Passer à l’affichage simple</button>
+    <main id="simple"></main>
+    <nav id="simple-nav" aria-label="Menu"><button type="button" data-t="accueil" onclick="goSimple('accueil')"><span aria-hidden="true">🏠</span>Accueil</button><button type="button" data-t="depenses" onclick="goSimple('depenses')"><span aria-hidden="true">🛒</span>Dépenses</button><button type="button" data-t="mois" onclick="goSimple('mois')"><span aria-hidden="true">📅</span>Mon mois</button><button type="button" data-t="plus" onclick="goSimple('plus')"><span aria-hidden="true">☰</span>Plus</button></nav>
     <!-- Navigation Onglets -->
     <div id="budget-nav" class="flex bg-white rounded-2xl p-1 shadow-sm mb-6 border border-gray-100 text-[9px]">
         <button id="tab-btn-recap" onclick="switchTab('recap')" class="flex-1 py-2 font-bold rounded-xl transition bg-indigo-600 text-white">
@@ -1724,7 +1762,7 @@ html body .shops button.more, #ticket .shops button.more { background: none; tex
                 const form = document.createElement('form'), p = document.createElement('p'), row = document.createElement('div');
                 p.textContent = message; form.append(p);
                 let field = null; const money = kind === 'prompt' && /€|solde|combien de mois/i.test(message);
-                if (kind === 'prompt') { field = document.createElement('input'); field.type = 'text'; if (money) field.inputMode = 'decimal'; field.value = def ?? ''; field.setAttribute('aria-label', 'Réponse'); form.append(field); }
+                if (kind === 'prompt') { field = document.createElement('input'); field.type = 'text'; if (money) field.inputMode = 'decimal'; field.value = def ?? ''; field.setAttribute('aria-label', 'Réponse'); form.append(field); if (/solde/i.test(message)) { const s = document.createElement('button'); s.type = 'button'; s.textContent = '± Je suis à découvert'; s.onclick = () => { field.value = field.value.trim().startsWith('-') ? field.value.trim().slice(1) : '-' + field.value.trim(); }; form.append(s); } }
                 const end = v => { document.removeEventListener('keydown', esc); w.remove(); uiOpen--; done(v); if (!uiOpen) store.applyRemote(); };
                 const no = kind === 'confirm' ? false : kind === 'prompt' ? null : undefined;
                 const esc = e => { if (e.key === 'Escape') end(no); };
@@ -1795,7 +1833,7 @@ html body .shops button.more, #ticket .shops button.more { background: none; tex
             if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
             if (needInstall()) { document.getElementById('install').hidden = false; return; }
             const msg = document.getElementById('boot-msg'), slow = setTimeout(() => { msg.textContent = 'Connexion lente : la page attend tes données pour ne rien écraser.'; }, 10000);
-            try { await store.open(); clearTimeout(slow); document.body.dataset.tab = 'recap'; bootBudget(); store.ready(); document.getElementById('boot').remove(); }
+            try { await store.open(); clearTimeout(slow); document.body.dataset.tab = 'recap'; bootBudget(); store.ready(); startMode(); document.getElementById('boot').remove(); }
             catch (e) { clearTimeout(slow); console.error(e); msg.textContent = 'L’enregistrement est bloqué sur cet appareil. Quitte la navigation privée, puis rouvre l’application.'; }
         }
 
@@ -1943,6 +1981,151 @@ html body .shops button.more, #ticket .shops button.more { background: none; tex
             if (date.slice(0, 7) !== budgetMonthKey && !await uiConfirm('La date de cette dépense n’est pas dans le mois ouvert. La dépense sera comptée dans le mois ouvert.\n\nContinuer ?')) return;
             transactions.push({ id: 'tx_' + Date.now(), categoryId, amount, label, checked: tk('checked').checked, subCategory: '', date: operationDateToISO(date) });
             saveData(); closeTicket(); uiAlert(`Dépense enregistrée : ${label ? label + ', ' : ''}${formatMoneyFr(amount)}.`);
+        }
+
+
+        /* ===== Affichage simple : mêmes données et mêmes calculs, présentés avec des mots de tous les jours ===== */
+        const MODE_KEY = 'mon_budget_affichage';
+        let simpleTab = 'accueil', simpleTimer = 0, wiz = null;
+        const isSimple = () => document.body.classList.contains('simple');
+        // Petit fabricant d'éléments : le texte est toujours du texte, jamais du code
+        function mk(tag, props, ...kids) {
+            const e = document.createElement(tag);
+            for (const [k, v] of Object.entries(props || {})) { if (v === undefined || v === null || v === false) continue; if (k.startsWith('on')) e[k] = v; else if (k === 'class') e.className = v; else if (k === 'style') e.style.cssText = v; else e.setAttribute(k, v === true ? '' : v); }
+            e.append(...kids.flat(Infinity).filter(x => x !== null && x !== undefined && x !== false)); return e;
+        }
+        function setMode(simple) {
+            try { store.setItem(MODE_KEY, simple ? 'simple' : 'complet'); } catch (e) {}
+            document.getElementById('mode-ask').hidden = true; document.body.classList.toggle('simple', simple);
+            if (simple) { simpleTab = 'accueil'; renderSimple(); } else switchTab('recap');
+            window.scrollTo(0, 0);
+        }
+        function startMode() {
+            const m = store.getItem(MODE_KEY);
+            if (m === 'simple') { document.body.classList.add('simple'); renderSimple(); } else if (!m) document.getElementById('mode-ask').hidden = false;
+        }
+        const monthEnd = () => budgetMonthDate(budgetMonth()).toLocaleDateString('fr-FR', { month: 'long' });
+        const nowYm = () => todayLocalISODate().slice(0, 7);
+        const bankNow = () => roundMoney(initialBankBalance + computeCheckedNet());
+        // Tout ce qui n'est pas encore passé à la banque
+        function pendingOps() {
+            const p = [];
+            incomeList.forEach(i => { if (!i.received && i.amount) p.push({ sign: 1, amount: i.amount, name: i.name, what: 'À recevoir', icon: '💶', go: () => toggleIncomeReceived(i.id) }); });
+            fixedCategories.forEach(c => c.items.forEach(i => { if (!i.paid && i.amount) p.push({ sign: -1, amount: i.amount, name: i.name, what: 'Charge du mois', icon: c.icon || '🏠', go: () => toggleFixedItemPaid(c.id, i.id) }); }));
+            installments.forEach(i => { if (i.currentStep <= i.totalSteps && !i.paidThisMonth) p.push({ sign: -1, amount: i.monthlyAmount, name: i.name, what: `Paiement ${i.currentStep} sur ${i.totalSteps}`, icon: '💳', go: () => toggleInstallmentPaid(i.id) }); });
+            if (getPassCardUnpaidThisMonth() > 0) p.push({ sign: -1, amount: getPassCardUnpaidThisMonth(), name: 'Carte Pass', what: 'Mensualité', icon: '💳', go: () => togglePassCardPaid() });
+            transactions.forEach(t => { if (!t.checked) { const b = budgets.find(b => b.id === t.categoryId); p.push({ sign: -1, amount: t.amount, name: t.label || (b ? b.name : 'Dépense'), what: 'Dépense du ' + formatShortDate(t.date), icon: b?.icon || '🛒', go: () => toggleTransactionChecked(t.id) }); } });
+            return p;
+        }
+        function simpleTotals() {
+            const p = pendingOps(), sum = s => roundMoney(p.filter(x => x.sign === s).reduce((a, x) => a + x.amount, 0));
+            const bank = bankNow(), toCome = sum(1), toPay = sum(-1);
+            return { p, bank, toCome, toPay, left: roundMoney(bank + toCome - toPay), end: computeFinalProjectedBalance() };
+        }
+        function toast(text, undo) {
+            clearTimeout(simpleTimer); document.getElementById('toast')?.remove();
+            const t = mk('div', { id: 'toast', role: 'status' }, mk('span', {}, text), undo && mk('button', { type: 'button', onclick: () => { t.remove(); undo(); } }, 'Annuler'));
+            document.body.append(t); simpleTimer = setTimeout(() => t.remove(), 6000);
+        }
+        const card = (title, ...kids) => mk('section', { class: 's-card' }, title && mk('h2', {}, title), ...kids);
+        const btn = (text, onclick, cls) => mk('button', { type: 'button', onclick, class: cls }, text);
+        const line = (a, b, cls) => mk('div', { class: 's-line ' + (cls || '') }, mk('span', {}, a), mk('b', {}, b));
+        function goSimple(tab) { simpleTab = tab; renderSimple(); window.scrollTo(0, 0); }
+
+        function simpleHome() {
+            const t = simpleTotals(), out = [], ym = budgetMonth(), late = nowYm() > ym;
+            const noMoney = !t.bank && !incomeList.some(i => i.amount) && !transactions.length, steps = [incomeList.some(i => i.type !== 'credit' && i.amount), fixedCategories.some(c => c.items.some(i => i.amount)), budgets.some(b => b.id !== 'epargne' && b.allocated)];
+            if (late) out.push(mk('section', { class: 's-card s-call' }, mk('h2', {}, 'Un nouveau mois a commencé'), mk('p', {}, `Ton application est encore sur ${monthEnd()}. Vérifie que tout est passé à la banque, puis commence le mois suivant.`), btn('Commencer le mois suivant', () => closeCurrentMonth(), 's-main')));
+            if (noMoney || steps.includes(false)) out.push(mk('section', { class: 's-card s-call' }, mk('h2', {}, noMoney ? 'Bienvenue ! On règle tout ensemble' : 'Il manque quelques réglages'), mk('p', {}, 'Réponds à 4 questions : ce que tu as sur ton compte, ton salaire, tes charges et tes budgets.'), btn(noMoney ? 'Commencer' : 'Compléter', openWizard, 's-main')));
+            if (noMoney) return out;
+            const first = new Date(), last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate(), days = ym === nowYm() ? last - first.getDate() + 1 : 0;
+            out.push(mk('section', { class: 's-hero' + (t.left < 0 ? ' bad' : '') },
+                mk('p', {}, t.left < 0 ? 'Il te manque' : 'Il te reste'), mk('strong', {}, formatMoneyFr(Math.abs(t.left))), mk('p', {}, `${t.left < 0 ? 'pour finir' : 'jusqu’à la fin de'} ${monthEnd()}`.replace(/de ([aeiouâéè])/i, 'd’$1')),
+                t.left > 0 && days > 1 && mk('small', {}, `Environ ${formatMoneyFr(Math.floor(t.left / days))} par jour pendant ${days} jours`)));
+            out.push(mk('div', { class: 's-two' }, btn('✍️ Ajouter une dépense', openManual, 's-main'), btn('📷 Photo du ticket', () => tk('file').click(), 's-main')));
+            const calc = mk('details', { class: 's-card' }, mk('summary', {}, 'Comment c’est calculé ?'),
+                line('Sur ton compte aujourd’hui', formatMoneyFr(t.bank)), t.toCome > 0 && line('+ Argent à recevoir', formatMoneyFr(t.toCome)), t.toPay > 0 && line('− Ce qui doit encore être débité', formatMoneyFr(t.toPay)), line('= Il te reste', formatMoneyFr(t.left), 'total'),
+                t.end !== t.left && mk('p', {}, `Si tu dépenses tout ce que tu as prévu dans tes budgets, il te restera ${formatMoneyFr(t.end)} à la fin du mois.`));
+            calc.open = !!document.querySelector('#simple details[open]') && simpleTab === 'accueil'; out.push(calc);
+            out.push(card('Sur ton compte', mk('div', { class: 's-bank' }, mk('strong', {}, formatMoneyFr(t.bank)), btn('Corriger', fixBank)), mk('p', {}, 'Ce montant doit être le même que celui de ta banque. Sinon, coche ci-dessous ce qui est déjà passé.')));
+            out.push(card('Est-ce passé à la banque ?', t.p.length ? mk('p', {}, 'Regarde l’application de ta banque et coche ce que tu y vois.') : mk('p', {}, 'Tout est à jour, rien à cocher. 👍'),
+                t.p.map(x => mk('div', { class: 's-op' }, mk('i', {}, x.icon), mk('div', {}, mk('b', {}, x.name), mk('small', {}, x.what)), mk('b', { class: x.sign > 0 ? 'plus' : '' }, (x.sign > 0 ? '+ ' : '− ') + formatMoneyFr(x.amount)), btn('✓ Passé', async () => { await x.go(); toast(`${x.name} : passé à la banque`, x.go); }, 's-ok')))));
+            const save = backupHistory[0], old = !save || Date.now() - new Date(save.date) > 30 * 864e5;
+            if (old && !noMoney) out.push(card('Pense à faire une copie', mk('p', {}, 'Tes comptes sont seulement sur ce téléphone. Une copie les protège si tu le perds.'), btn('Faire une copie maintenant', () => saveToGoogleDrive())));
+            return out;
+        }
+        function simpleSpend() {
+            const list = [...transactions].sort((a, b) => String(b.date).localeCompare(String(a.date))), total = roundMoney(transactions.reduce((s, t) => s + t.amount, 0));
+            const shown = budgets.filter(b => b.id !== 'epargne' && (b.allocated || getSpentForCategory(b.id)));
+            return [mk('div', { class: 's-two' }, btn('✍️ Ajouter une dépense', openManual, 's-main'), btn('📷 Photo du ticket', () => tk('file').click(), 's-main')),
+                card('Mes budgets', shown.length ? null : mk('p', {}, 'Fixe un maximum à dépenser par mois dans « Mon mois ».'), shown.map(b => { const s = roundMoney(getSpentForCategory(b.id)), r = roundMoney(b.allocated - s); return mk('div', { class: 's-bud' }, line(`${b.icon || ''} ${b.name}`, b.allocated ? (r >= 0 ? `reste ${formatMoneyFr(r)}` : `dépassé de ${formatMoneyFr(-r)}`) : `dépensé ${formatMoneyFr(s)}`, r < 0 && b.allocated ? 'bad' : ''), b.allocated ? mk('div', { class: 's-bar' }, mk('i', { class: r < 0 ? 'bad' : '', style: `width:${Math.min(100, s / b.allocated * 100)}%` })) : null); })),
+                card(`Dépenses de ${monthEnd()}`.replace(/de ([aeiouâéè])/i, 'd’$1'), line('Total', formatMoneyFr(total), 'total'), list.length ? mk('p', {}, 'Touche une dépense pour la corriger ou la supprimer.') : mk('p', {}, 'Aucune dépense pour l’instant.'),
+                    list.map(t => { const b = budgets.find(b => b.id === t.categoryId); return mk('button', { type: 'button', class: 's-op s-tap', onclick: () => editSpend(t.id) }, mk('i', {}, b?.icon || '🛒'), mk('div', {}, mk('b', {}, t.label || (b ? b.name : 'Dépense')), mk('small', {}, `${formatShortDate(t.date)} · ${t.checked ? 'passé à la banque' : 'pas encore passé'}`)), mk('b', {}, formatMoneyFr(t.amount))); }))];
+        }
+        function simpleMonth() {
+            const row = (icon, name, amount, sub, go) => mk('button', { type: 'button', class: 's-op s-tap', onclick: go }, mk('i', {}, icon), mk('div', {}, mk('b', {}, name), sub && mk('small', {}, sub)), mk('b', {}, amount ? formatMoneyFr(amount) : 'à remplir'));
+            return [card('Refaire les 4 questions', mk('p', {}, 'Le plus simple pour tout remplir ou tout vérifier d’un coup.'), btn('Ouvrir le guide', openWizard, 's-main')),
+                card('L’argent qui rentre', incomeList.map(i => row('💶', i.name, i.amount, i.amount ? (i.received ? 'déjà reçu' : 'pas encore reçu') : '', () => openIncomeModal(i.id))), btn('＋ Ajouter une rentrée d’argent', () => openIncomeModal())),
+                card('Ce que je paie tous les mois', fixedCategories.map(c => c.items.map(i => row(c.icon || '🏠', i.name, i.amount, i.amount ? (i.paid ? 'déjà payé' : 'pas encore payé') : '', () => openFixedSubCatModal(c.id, i.id)))), fixedCategories.length ? btn('＋ Ajouter une charge', () => openFixedSubCatModal(fixedCategories[0].id)) : null),
+                card('Mon maximum à dépenser par mois', budgets.filter(b => b.id !== 'epargne').map(b => row(b.icon || '🛒', b.name, b.allocated, '', () => openCategoryModal(b.id))))];
+        }
+        function simpleMore() {
+            return [card('Protéger mes comptes', mk('p', {}, 'Fais une copie une fois par mois, dans Fichiers ou dans Drive.'), btn('Faire une copie', () => saveToGoogleDrive(), 's-main'), btn('Reprendre une copie', () => document.getElementById('import-file-input').click()), btn('Voir mes comptes dans Excel', () => exportExcel())),
+                card('Changer de mois', mk('p', {}, `Mois en cours : ${budgetMonthLabel()}. À faire quand tout est passé à la banque. L’argent qui reste est gardé pour le mois suivant.`), btn('Commencer le mois suivant', () => closeCurrentMonth()), historyData.length ? btn('Revenir au mois d’avant', () => undoLastClosure()) : null),
+                card('Affichage', mk('p', {}, 'L’affichage complet montre tous les onglets : pointage, analyses, épargne, projets, prêts. Tes données restent les mêmes et tu peux revenir ici quand tu veux.'), btn('Passer à l’affichage complet', () => setMode(false))),
+                card('Les mots de l’affichage complet', line('Pointer', 'cocher ce qui est passé à la banque'), line('Rapprochement', 'comparer avec sa banque'), line('Clôturer', 'finir le mois'), line('Prévisionnel', 'ce qui restera en fin de mois'))];
+        }
+        function renderSimple() {
+            if (!isSimple()) return;
+            document.getElementById('simple').replaceChildren(...({ accueil: simpleHome, depenses: simpleSpend, mois: simpleMonth, plus: simpleMore })[simpleTab]().filter(Boolean));
+            document.querySelectorAll('#simple-nav button').forEach(b => { const on = b.dataset.t === simpleTab; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+        }
+        async function fixBank() {
+            const v = await uiPrompt('Quel est le solde de ton compte affiché par ta banque en ce moment ?', bankNow().toFixed(2)); if (v === null) return;
+            const n = parseFloat(v); if (isNaN(n)) { uiAlert('Ce montant n’est pas valide.'); return; }
+            const before = initialBankBalance; initialBankBalance = roundMoney(n - computeCheckedNet()); saveData();
+            toast('Solde corrigé : ' + formatMoneyFr(n), () => { initialBankBalance = before; saveData(); });
+        }
+        function editSpend(id) {
+            const t = transactions.find(t => t.id === id); if (!t) return;
+            const close = () => w.remove(), w = mk('div', { class: 'ui-ask', role: 'dialog', 'aria-modal': true, onclick: e => { if (e.target === w) close(); } }, mk('form', { onsubmit: e => e.preventDefault() }, mk('p', {}, `${t.label || 'Dépense'}\n${formatMoneyFr(t.amount)}, le ${formatShortDate(t.date)}`),
+                btn('Corriger', () => { close(); openModal(t.categoryId, t.id); }, 'ok'), btn(t.checked ? 'Pas encore passé à la banque' : 'C’est passé à la banque', () => { close(); toggleTransactionChecked(t.id); }), btn('Supprimer', () => { close(); deleteTransaction(t.id); }), btn('Fermer', close)));
+            document.body.append(w);
+        }
+
+        // --- Le guide en 4 questions. Rien n'est enregistré avant la dernière étape. ---
+        function openWizard() {
+            wiz = { step: 0, bank: '', over: false, inc: incomeList.filter(i => i.type !== 'credit').map(i => ({ id: i.id, name: i.name, amount: i.amount || '', done: !!i.received })),
+                fix: fixedCategories.flatMap(c => c.items.map(i => ({ cat: c.id, id: i.id, name: i.name, icon: c.icon, amount: i.amount || '', done: !!i.paid }))), bud: budgets.filter(b => b.id !== 'epargne').map(b => ({ id: b.id, name: b.name, icon: b.icon, amount: b.allocated || '' })) };
+            if (!wiz.inc.length) wiz.inc.push({ name: 'Salaire', amount: '', done: false });
+            document.getElementById('wiz').hidden = false; drawWizard();
+        }
+        function closeWizard() { document.getElementById('wiz').hidden = true; wiz = null; }
+        function drawWizard() {
+            const s = wiz.step, box = document.getElementById('wiz'), money = (o, k, label) => mk('input', { type: 'number', inputmode: 'decimal', step: '0.01', min: '0', value: o[k], placeholder: '0', 'aria-label': label, oninput: e => { o[k] = e.target.value; } });
+            const tick = (o, text) => mk('label', { class: 's-tick' }, Object.assign(mk('input', { type: 'checkbox', onchange: e => { o.done = e.target.checked; } }), { checked: o.done }), text);
+            const item = (o, text) => mk('div', { class: 's-ask' }, o.isNew ? mk('input', { type: 'text', value: o.name, placeholder: 'Nom, par exemple : Mutuelle', 'aria-label': 'Nom', oninput: e => { o.name = e.target.value; } }) : mk('b', {}, `${o.icon || ''} ${o.name}`.trim()), mk('div', { class: 's-euro' }, money(o, 'amount', o.name), '€'), text && tick(o, text));
+            const pages = [
+                () => [mk('h1', {}, 'Combien as-tu sur ton compte ?'), mk('p', {}, `Ouvre l’application de ta banque et recopie le solde.${bankNow() ? ` Montant actuel ici : ${formatMoneyFr(bankNow())}. Laisse vide pour le garder.` : ''}`), mk('div', { class: 's-ask' }, mk('div', { class: 's-euro' }, money(wiz, 'bank', 'Solde du compte'), '€'), mk('label', { class: 's-tick' }, Object.assign(mk('input', { type: 'checkbox', onchange: e => { wiz.over = e.target.checked; } }), { checked: wiz.over }), 'Je suis à découvert'))],
+                () => [mk('h1', {}, 'Combien gagnes-tu par mois ?'), mk('p', {}, 'Si l’argent est déjà arrivé, coche la case : il est déjà compté dans le solde de ton compte.'), wiz.inc.map(o => item(o, 'Déjà arrivé sur mon compte ce mois-ci'))],
+                () => [mk('h1', {}, 'Que paies-tu tous les mois ?'), mk('p', {}, 'Laisse vide ce qui ne te concerne pas. Coche ce qui a déjà été débité ce mois-ci.'), wiz.fix.map(o => item(o, 'Déjà débité ce mois-ci')), btn('＋ Ajouter une autre charge', () => { wiz.fix.push({ isNew: true, name: '', amount: '', done: false }); drawWizard(); const n = box.querySelectorAll('.s-ask input[type=text]'); n[n.length - 1]?.focus(); })],
+                () => [mk('h1', {}, 'Combien veux-tu dépenser au maximum ?'), mk('p', {}, 'Par mois, pour chaque famille. Tu pourras changer plus tard.'), wiz.bud.map(o => item(o))]];
+            box.replaceChildren(mk('div', { class: 's-wiz' }, mk('div', { class: 's-steps', role: 'img', 'aria-label': `Étape ${s + 1} sur 4` }, [0, 1, 2, 3].map(i => mk('i', { class: i <= s ? 'on' : '' }))), mk('small', {}, `Question ${s + 1} sur 4`), ...pages[s]().flat(), mk('div', { class: 's-two' }, btn(s ? 'Retour' : 'Fermer', () => { if (s) { wiz.step--; drawWizard(); } else closeWizard(); }), btn(s === 3 ? 'Terminer' : 'Suivant', nextWizard, 's-main'))));
+            box.scrollTop = 0;
+        }
+        function nextWizard() {
+            const n = v => Math.max(0, roundMoney(parseFloat(v) || 0));
+            if (wiz.step === 2 && wiz.fix.some(o => o.isNew && n(o.amount) && !o.name.trim())) { uiAlert('Donne un nom à la charge que tu as ajoutée.'); return; }
+            if (wiz.step < 3) { wiz.step++; drawWizard(); return; }
+            const bank = String(wiz.bank).trim() === '' ? bankNow() : n(wiz.bank) * (wiz.over ? -1 : 1);
+            wiz.inc.forEach(o => { let i = incomeList.find(i => i.id === o.id); if (!i) { if (!n(o.amount)) return; i = { id: 'inc_' + Date.now(), name: o.name, type: 'revenu', exceptional: false, includeInBudget: false, date: '' }; incomeList.push(i); } if (n(o.amount) !== i.amount) i.amount = i.plannedAmount = n(o.amount); i.received = o.done && i.amount > 0; });
+            wiz.fix.forEach((o, k) => {
+                if (o.isNew) { if (!n(o.amount)) return; let c = fixedCategories.find(c => c.id === 'autres_charges'); if (!c) { c = { id: 'autres_charges', name: 'Autres charges', icon: '🧾', items: [] }; fixedCategories.push(c); } c.items.push({ id: 'sub_' + Date.now() + '_' + k, name: o.name.trim(), amount: n(o.amount), paid: o.done }); return; }
+                const i = fixedCategories.find(c => c.id === o.cat)?.items.find(i => i.id === o.id); if (i) { i.amount = n(o.amount); i.paid = o.done && i.amount > 0; }
+            });
+            wiz.bud.forEach(o => { const b = budgets.find(b => b.id === o.id); if (b) b.allocated = n(o.amount); });
+            initialBankBalance = roundMoney(bank - computeCheckedNet()); // ce qui est coché est déjà compris dans le solde
+            closeWizard(); simpleTab = 'accueil'; saveData(); window.scrollTo(0, 0); toast('C’est prêt !');
         }
 
         document.addEventListener('DOMContentLoaded', startBudget);
@@ -7218,6 +7401,7 @@ html body .shops button.more, #ticket .shops button.more { background: none; tex
             renderPassCard();
             renderLoans();
             multiRender();
+            renderSimple();
         }
 
         // V65 : le compte courant reste alimenté exclusivement par les écritures déjà existantes.
