@@ -359,9 +359,49 @@ html body { padding-top: calc(1rem + env(safe-area-inset-top)); }
 #install h1 { font-size: 27px; font-weight: 800; color: #C54B00; line-height: 1.2; margin-bottom: 8px; }
 #install ol { list-style: decimal; padding-left: 26px; margin: 18px 0; display: grid; gap: 14px; }
 #install li::marker { font-weight: 800; color: #C54B00; }
+#tk-open { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#tk-open button { min-height: 60px !important; border-radius: 18px; background: #06222E; color: #fff; font-size: 16px; font-weight: 800; padding: 6px; }
+#tk-title { font-size: 22px; font-weight: 800; }
+.tk-shop { display: grid; gap: 8px; }
+.shops { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } .tk-shop .shops { margin-top: 0; }
+html body .shops button, #ticket .shops button { min-height: 42px !important; padding: 0 14px; border-radius: 99px; background: #E8ECF1; color: #0F172A; font-size: 15px; font-weight: 600; }
+html body .shops button.mine, #ticket .shops button.mine { background: #FFE5D1; color: #7C2D12; }
+html body .shops button[aria-pressed=true], #ticket .shops button[aria-pressed=true] { background: #C54B00; color: #fff; }
+html body .shops button.more, #ticket .shops button.more { background: none; text-decoration: underline; }
+#ticket { position: fixed; inset: 0; z-index: 150; background: #fff; color: #0F172A; overflow: auto; padding: calc(16px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom)); }
+#ticket[hidden], #ticket [hidden] { display: none !important; }
+.tk-box { max-width: 460px; margin: auto; display: grid; gap: 14px; }
+#tk-img { width: 100%; height: 30dvh; object-fit: contain; background: #E8ECF1; border-radius: 16px; }
+#tk-img:not([src]) { visibility: hidden; }
+#tk-wait, #tk-form { display: grid; gap: 14px; }
+#tk-state { font-size: 18px; font-weight: 700; text-align: center; }
+.tk-track { height: 10px; border-radius: 9px; background: #E8ECF1; overflow: hidden; } .tk-track i { display: block; height: 100%; background: #C54B00; }
+#tk-note { font-size: 15px; line-height: 1.4; border-radius: 12px; padding: 10px 12px; background: #E3F4E8; color: #14532D; } #tk-note.warn { background: #FFF1D6; color: #7C2D12; }
+#tk-form label { display: grid; gap: 4px; font-size: 14px; font-weight: 700; } #tk-form label :is(input:not([type=checkbox]), select) { border: 1px solid #94A3B8; border-radius: 12px; padding: 10px 12px; width: 100%; background: #fff; font-weight: 400; }
+#tk-form .tk-line { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 400; }
+#tk-form #tk-amount { font-size: 24px !important; font-weight: 800; }
+#tk-others-wrap { font-size: 14px; display: grid; gap: 6px; } #tk-others { display: flex; flex-wrap: wrap; gap: 8px; }
+#ticket button { min-height: 48px !important; border-radius: 14px; font-size: 16px; font-weight: 700; background: #E8ECF1; color: #0F172A; padding: 0 14px; } #ticket button.tk-ok { background: #C54B00; color: #fff; }
+.tk-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 </style>
 </head>
 <body class="p-4 max-w-md mx-auto min-h-screen pb-12">
+    <input type="file" id="tk-file" accept="image/*" hidden onchange="readTicket(this.files[0])">
+    <div id="ticket" hidden role="dialog" aria-modal="true" aria-label="Lecture du ticket"><div class="tk-box"><h2 id="tk-title"></h2>
+        <img id="tk-img" alt="Photo du ticket">
+        <div id="tk-wait"><p id="tk-state" role="status"></p><div class="tk-track"><i id="tk-bar"></i></div><button type="button" onclick="closeTicket()">Annuler</button></div>
+        <div id="tk-form" hidden>
+            <p id="tk-note" role="status"></p>
+            <label>Montant (€)<input type="number" inputmode="decimal" step="0.01" id="tk-amount"></label>
+            <div id="tk-others-wrap"><span>Autres montants lus :</span><div id="tk-others"></div></div>
+            <div class="tk-shop"><label>Magasin<input type="text" id="tk-label" autocomplete="off" placeholder="Choisis ci-dessous ou écris un nom"></label><div class="shops" id="tk-shops"></div></div>
+            <label>Date<input type="date" id="tk-date"></label>
+            <label>Catégorie<select id="tk-cat"></select></label>
+            <label class="tk-line"><input type="checkbox" id="tk-checked"> Déjà débité sur le compte</label>
+            <button type="button" class="tk-ok" onclick="saveTicket()">Enregistrer la dépense</button>
+            <div class="tk-two"><button type="button" id="tk-again" onclick="tk('file').value='';tk('file').click()">Reprendre</button><button type="button" onclick="closeTicket()">Annuler</button></div>
+        </div>
+    </div></div>
     <div id="install" hidden>
         <img src="icon-180.png" alt="">
         <h1>Installe Budget Serge sur ton iPhone</h1>
@@ -634,6 +674,10 @@ html body { padding-top: calc(1rem + env(safe-area-inset-top)); }
 
     <!-- ================= ONGLET 4 : DÉPENSES VARIABLES & MULTI-FOIS ================= -->
     <div id="tab-variables" class="hidden space-y-4">
+        <div id="tk-open">
+            <button type="button" onclick="openManual()">✍️ Saisir à la main</button>
+            <button type="button" onclick="tk('file').click()">📷 Photo du ticket</button>
+        </div>
         <div id="variables-unpaid-box" class="rounded-3xl p-4 border-2 bg-amber-50 border-amber-200 text-amber-900 shadow-sm">
             <div class="flex justify-between items-center">
                 <span class="text-xs font-semibold">⏳ Non pointées <span class="font-normal opacity-70">(restent à débiter)</span> :</span>
@@ -1510,7 +1554,8 @@ html body { padding-top: calc(1rem + env(safe-area-inset-top)); }
 
             <div>
                 <label class="block text-xs text-gray-500 mb-1">Libellé / Note (optionnel)</label>
-                <input type="text" id="label-input" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm focus:outline-none focus:border-indigo-500" placeholder="ex: Carrefour, Essai, Restaurant...">
+                <input type="text" id="label-input" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm focus:outline-none focus:border-indigo-500" autocomplete="off" placeholder="Choisis ci-dessous ou écris un nom">
+                <div class="shops" id="label-shops"></div>
             </div>
 
             <div>
@@ -1753,6 +1798,153 @@ html body { padding-top: calc(1rem + env(safe-area-inset-top)); }
             try { await store.open(); clearTimeout(slow); document.body.dataset.tab = 'recap'; bootBudget(); store.ready(); document.getElementById('boot').remove(); }
             catch (e) { clearTimeout(slow); console.error(e); msg.textContent = 'L’enregistrement est bloqué sur cet appareil. Quitte la navigation privée, puis rouvre l’application.'; }
         }
+
+        /* ===== Lecture d'un ticket de caisse : tout se passe sur l'appareil, la photo n'est ni envoyée ni gardée ===== */
+        const TICKET_SHOPS = [ // [mot cherché, nom affiché, type]
+            ['carrefour','Carrefour','course'],['leclerc','E.Leclerc','course'],['intermarch','Intermarché','course'],['super u','Super U','course'],['hyper u','Hyper U','course'],['u express','U Express','course'],['auchan','Auchan','course'],['lidl','Lidl','course'],['aldi','Aldi','course'],['casino','Casino','course'],['monoprix','Monoprix','course'],['franprix','Franprix','course'],['grand frais','Grand Frais','course'],['picard','Picard','course'],['biocoop','Biocoop','course'],['boulangerie','Boulangerie','course'],['netto','Netto','course'],['spar','Spar','course'],['boucherie','Boucherie','course'],
+            ['totalenergies','TotalEnergies','essence'],['total access','Total Access','essence'],['esso','Esso','essence'],['shell','Shell','essence'],['avia','Avia','essence'],['station service','Station-service','essence'],
+            ['leroy merlin','Leroy Merlin','travaux'],['castorama','Castorama','travaux'],['brico','Bricolage','travaux'],['mr.bricolage','Mr.Bricolage','travaux'],['gamm vert','Gamm Vert','travaux'],['weldom','Weldom','travaux'],['point p','Point P','travaux'],
+            ['coiff','Coiffeur','coiffeur'],['pharmacie','Pharmacie',''],['decathlon','Decathlon',''],['action','Action',''],['darty','Darty',''],['fnac','Fnac',''],['boulanger','Boulanger',''],['ikea','Ikea',''],['mcdonald','McDonald’s',''],['burger king','Burger King',''],['restaurant','Restaurant',''],['gifi','Gifi',''],['intersport','Intersport',''],['amazon','Amazon',''],['la poste','La Poste',''],['tabac','Tabac','']
+        ];
+        const TICKET_KINDS = { course: /cours|aliment|supermarch/, essence: /essence|carbur|gasoil|gazole/, travaux: /travaux|brico|maison/, coiffeur: /coiff|beaut/ };
+        const ticketPlain = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        const ticketWord = (t, w) => new RegExp('(^|[^a-z])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (['brico', 'coiff', 'intermarch'].includes(w) ? '' : '([^a-z]|$)')).test(t);
+
+        function parseTicket(text) {
+            const lines = String(text).split(/\n/).map(l => l.trim()).filter(Boolean), plain = lines.map(ticketPlain);
+            const amounts = l => [...l.replace(/(\d)[oO](?=[\d,.\s]|$)/g, '$10').matchAll(/(?<![\d.,\/:-])(\d{1,3}(?:[ .]\d{3})+|\d{1,5}) ?[.,] ?(\d{2})(?![\d%\/:]|[.,]\d| ?%)/g)].map(m => +(m[1].replace(/[ .]/g, '') + '.' + m[2])).filter(v => v > 0 && v < 20000);
+            // Montant : la ligne « total » / « à payer » l'emporte sur TVA, hors taxe, monnaie rendue, remises...
+            const score = {}, seen = {}; const add = (v, p) => { score[v] = Math.max(score[v] ?? -99, p); };
+            plain.forEach((l, i) => {
+                let here = amounts(l); here.forEach(v => { seen[v] = (seen[v] || 0) + 1; });
+                let p = 0;
+                if (/net a payer|total ttc|total a payer|montant (du|a payer|reel|ttc)|reste a payer|a payer|total eur|total cb/.test(l)) p = 10;
+                else if (/\bt[o0]ta[l1i]\b/.test(l)) p = 8;
+                else if (/montant|carte bancaire|\bcb\b|visa|mastercard|sans contact|paiement/.test(l)) p = 6;
+                if (/sous.?total|tva|\bh\.?t\b|hors taxe|rendu|monnaie|remise|economi|avantage|cagnott|fidelit|eligible|titre.?rest|ticket.?rest|cumul|points|prix.{0,4}\/|\/ ?(kg|l)\b/.test(l)) p = Math.min(p, 0) - 6;
+                else if (/espece/.test(l)) p = 2;
+                if (!here.length && p >= 8 && plain[i + 1] && !/[a-z]{4}/.test(plain[i + 1])) here = amounts(plain[i + 1]);
+                here.forEach((v, k) => add(v, p - (k < here.length - 1 ? 1 : 0)));
+            });
+            const all = Object.keys(score).map(Number), rank = v => score[v] * 10 + Math.min(3, seen[v] || 1) * 3;
+            all.sort((a, b) => rank(b) - rank(a) || b - a);
+            const best = all[0] ?? null, strong = all.filter(v => score[v] >= 6), sure = best !== null && score[best] >= 6 && (score[best] >= 10 || strong.length === 1);
+            const amount = best === null ? null : sure ? best : (score[best] >= 6 ? best : Math.max(...all.filter(v => score[v] >= 0), 0)) || null;
+            // Date : jj/mm/aa, jj-mm-aaaa, jj.mm.aa ; jamais dans le futur, ni plus vieille qu'un an
+            const today = todayLocalISODate(); let date = null;
+            for (const m of text.matchAll(/(?<!\d)([0-3]?\d) ?[\/.\-] ?([01]?\d) ?[\/.\-] ?(20\d{2}|\d{2})(?!\d)/g)) {
+                const d = +m[1], mo = +m[2], y = m[3].length === 2 ? 2000 + +m[3] : +m[3], t = new Date(y, mo - 1, d);
+                if (t.getMonth() !== mo - 1 || t.getDate() !== d) continue;
+                const iso = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                if (iso <= today && (new Date(today) - new Date(iso)) / 864e5 <= 366) { date = iso; break; }
+            }
+            // Magasin : enseigne connue, sinon première ligne lisible
+            const head = plain.slice(0, 8).filter(l => !/titre|ticket/.test(l)).join('\n'), whole = plain.join('\n');
+            const shop = TICKET_SHOPS.find(s => ticketWord(head, s[0])) || TICKET_SHOPS.find(s => s[0].length > 5 && s[0] !== 'restaurant' && ticketWord(whole, s[0]));
+            let label = shop ? shop[1] : '';
+            if (!label) { const l = lines.slice(0, 6).find(x => (x.match(/\p{L}/gu) || []).length >= 4 && (x.match(/\p{L}/gu) || []).length / x.length > .6 && !/ticket|bienvenue|merci|facture|siret|\brue\b|avenue|t[ée]l/i.test(x)); if (l) label = l.replace(/[^\p{L}\d '&.-]/gu, '').trim().slice(0, 30); }
+            const others = all.filter(v => v !== amount && score[v] >= 0).slice(0, 4);
+            return { amount, sure, date, label, kind: shop ? shop[2] : '', others };
+        }
+        function ticketCategory(label, kind) {
+            const p = ticketPlain(label), past = label && [...transactions].reverse().find(t => ticketPlain(t.label || '') === p && budgets.some(b => b.id === t.categoryId));
+            if (past) return past.categoryId; // même magasin que la dernière fois
+            for (const m of label ? [...historyData].reverse() : []) { // y compris dans les mois clôturés
+                const t = [...(m.operations?.transactions || [])].reverse().find(t => ticketPlain(t.label || '') === p), b = t && budgets.find(b => b.name === t.cat);
+                if (b) return b.id;
+            }
+            const re = TICKET_KINDS[kind], b = re && budgets.find(b => re.test(ticketPlain(b.name)));
+            return b ? b.id : '';
+        }
+        // Photo -> image grise à éclairage égalisé, plus facile à lire
+        async function ticketCanvas(file) {
+            const url = URL.createObjectURL(file), img = new Image();
+            try { await new Promise((ok, ko) => { img.onload = ok; img.onerror = () => ko(new Error('image')); img.src = url; }); } catch (e) { URL.revokeObjectURL(url); throw e; }
+            const W = img.naturalWidth, H = img.naturalHeight, k = Math.min(2, 1500 / Math.min(W, H), 3200 / Math.max(W, H)), w = Math.round(W * k), h = Math.round(H * k);
+            const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
+            const s = document.createElement('canvas'), sw = s.width = Math.max(8, Math.round(w / 40)), sh = s.height = Math.max(8, Math.round(h / 40)), y = s.getContext('2d', { willReadFrequently: true });
+            y.drawImage(img, 0, 0, sw, sh); const a = y.getImageData(0, 0, sw, sh), g = new Float32Array(sw * sh), m = new Float32Array(sw * sh);
+            for (let i = 0; i < g.length; i++) g[i] = .3 * a.data[i * 4] + .59 * a.data[i * 4 + 1] + .11 * a.data[i * 4 + 2];
+            for (let j = 0; j < sh; j++) for (let i = 0; i < sw; i++) { let v = 0; for (let q = -1; q <= 1; q++) for (let r = -1; r <= 1; r++) { const X = i + r, Y = j + q; if (X >= 0 && Y >= 0 && X < sw && Y < sh) v = Math.max(v, g[Y * sw + X]); } m[j * sw + i] = v; }
+            for (let i = 0; i < m.length; i++) { a.data[i * 4] = a.data[i * 4 + 1] = a.data[i * 4 + 2] = m[i]; a.data[i * 4 + 3] = 255; }
+            y.putImageData(a, 0, 0); const bg = document.createElement('canvas'); bg.width = w; bg.height = h; const z = bg.getContext('2d', { willReadFrequently: true }); z.imageSmoothingQuality = 'high'; z.drawImage(s, 0, 0, w, h);
+            const d = x.getImageData(0, 0, w, h), b = z.getImageData(0, 0, w, h).data;
+            for (let i = 0; i < d.data.length; i += 4) { const v = (.3 * d.data[i] + .59 * d.data[i + 1] + .11 * d.data[i + 2]) / Math.max(40, b[i]); d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.max(0, Math.min(255, (v - .35) / .55 * 255)); }
+            x.putImageData(d, 0, 0); return { canvas: c, url };
+        }
+        let ticketRun = 0, ticketUrl = '';
+        const tk = id => document.getElementById('tk-' + id);
+        function closeTicket() { ticketRun++; document.getElementById('ticket').hidden = true; tk('img').removeAttribute('src'); if (ticketUrl) URL.revokeObjectURL(ticketUrl); ticketUrl = ''; tk('file').value = ''; }
+        async function readTicket(file) {
+            if (!file) return;
+            const run = ++ticketRun; let worker = null, timer; const live = () => run === ticketRun;
+            document.getElementById('ticket').hidden = false; tk('wait').hidden = false; tk('form').hidden = true; tk('img').hidden = false; tk('title').textContent = 'Lecture du ticket'; tk('state').textContent = 'Préparation de la photo…'; tk('bar').style.width = '4%';
+            let info = null, why = '';
+            try {
+                const { canvas, url } = await ticketCanvas(file); if (!live()) { URL.revokeObjectURL(url); return; }
+                if (ticketUrl) URL.revokeObjectURL(ticketUrl); ticketUrl = url; tk('img').src = url;
+                if (typeof Tesseract === 'undefined') await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'ocr/tesseract.min.js'; s.onload = ok; s.onerror = () => { s.remove(); ko(new Error('moteur')); }; document.head.append(s); });
+                tk('state').textContent = 'Lecture du ticket…'; const base = new URL('ocr/', location.href).href;
+                const job = (async () => {
+                    worker = await Tesseract.createWorker('fra', 1, { workerPath: base + 'worker.min.js', corePath: base, langPath: base, workerBlobURL: false, gzip: true, cacheMethod: 'none', logger: m => { if (live() && m.status === 'recognizing text') tk('bar').style.width = Math.round(15 + 85 * m.progress) + '%'; }, errorHandler: () => {} });
+                    await worker.setParameters({ tessedit_pageseg_mode: '4', preserve_interword_spaces: '1' });
+                    let r = parseTicket((await worker.recognize(canvas, { rotateAuto: true })).data.text);
+                    if (!r.sure) { await worker.setParameters({ tessedit_pageseg_mode: '6' }); const r2 = parseTicket((await worker.recognize(canvas, { rotateAuto: true })).data.text); if (r2.sure || !r.amount) r = { ...r2, date: r2.date || r.date, label: r2.label || r.label, kind: r2.kind || r.kind }; else { r.date = r.date || r2.date; } }
+                    return r;
+                })();
+                info = await Promise.race([job, new Promise((_, ko) => { timer = setTimeout(() => ko(new Error('temps')), 90000); })]);
+            } catch (e) { console.warn('ticket', e); why = e?.message === 'image' ? 'Cette photo ne s’ouvre pas. Reprends-la.' : location.protocol === 'file:' ? 'La lecture des tickets marche seulement avec l’application installée sur l’iPhone. Remplis à la main ici.' : e?.message === 'moteur' ? 'La lecture a besoin d’Internet la première fois. Remplis à la main ou réessaie connecté.' : 'Le ticket n’a pas pu être lu. Remplis à la main ou reprends la photo.'; }
+            finally { clearTimeout(timer); try { await worker?.terminate(); } catch (e) {} }
+            if (!live()) return; showTicket(info || { amount: null, sure: false, date: null, label: '', kind: '', others: [] }, why);
+        }
+        function showTicket(r, why, manual) {
+            tk('title').textContent = manual ? 'Nouvelle dépense' : 'Vérifie le ticket'; tk('img').hidden = !!manual; tk('again').textContent = manual ? '📷 Photo' : 'Reprendre';
+            tk('wait').hidden = true; tk('form').hidden = false;
+            tk('amount').value = r.amount ? r.amount.toFixed(2) : ''; tk('label').value = r.label; tk('date').value = r.date || todayLocalISODate(); tk('checked').checked = false;
+            const sel = tk('cat'), cat = ticketCategory(r.label, r.kind); sel.replaceChildren(new Option('Choisis une catégorie', ''), ...budgets.map(b => new Option(`${b.icon || ''} ${b.name}`, b.id))); sel.value = cat;
+            const todo = []; if (!r.amount) todo.push('le montant'); else if (!r.sure) todo.push('le montant (total non repéré avec certitude)'); if (!r.date) todo.push('la date (non trouvée, date du jour mise)'); if (!r.label) todo.push('le magasin'); if (!cat) todo.push('la catégorie');
+            tk('note').textContent = why || (todo.length ? 'À vérifier : ' + todo.join(', ') + '.' : 'Compare avec le ticket avant d’enregistrer.'); tk('note').classList.toggle('warn', !!(why || todo.length));
+            tk('others').replaceChildren(...r.others.map(v => { const b = document.createElement('button'); b.type = 'button'; b.textContent = formatMoneyFr(v); b.onclick = () => { tk('amount').value = v.toFixed(2); }; return b; })); tk('others-wrap').hidden = !r.others.length; tk('note').hidden = !!manual; showShops('tk');
+        }
+        const formatMoneyFr = v => v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+        // --- Magasins proposés : d'abord les vôtres (les plus fréquents), puis les enseignes courantes ---
+        function shopChoices(catId) {
+            const mine = new Map(), here = budgets.find(b => b.id === catId); let n = 0;
+            const see = t => { const label = String(t.label || t.name || '').trim(); if (!label || label.length > 40) return; const k = ticketPlain(label), o = mine.get(k) || { count: 0, here: 0 }; o.label = label; o.count++; o.last = ++n; if (here && (t.categoryId === catId || t.cat === here.name)) o.here++; mine.set(k, o); };
+            historyData.forEach(m => (m.operations?.transactions || []).forEach(see)); transactions.forEach(see);
+            const own = [...mine.values()].sort((a, b) => b.here - a.here || b.count - a.count || b.last - a.last).map(o => o.label);
+            const cat = budgets.find(b => b.id === catId), kind = cat && Object.keys(TICKET_KINDS).find(k => TICKET_KINDS[k].test(ticketPlain(cat.name))) || '';
+            const names = TICKET_SHOPS.filter(s => s[1] !== 'Bricolage'), known = [...names.filter(s => kind && s[2] === kind), ...names.filter(s => !kind || s[2] !== kind)].map(s => s[1]).filter(l => !mine.has(ticketPlain(l)));
+            return { own, known: [...new Set(known)] };
+        }
+        const shopAll = { label: false, tk: false };
+        function showShops(where, more) {
+            const input = document.getElementById(where === 'tk' ? 'tk-label' : 'label-input'), box = document.getElementById(where + '-shops'), q = ticketPlain(input.value.trim());
+            const catId = where === 'tk' ? tk('cat').value : document.getElementById('tx-cat-id').value, { own, known } = shopChoices(catId);
+            shopAll[where] = !!more; const all = [...own, ...known], hit = q && !all.some(l => ticketPlain(l) === q) ? all.filter(l => ticketPlain(l).includes(q)) : all, list = more || (q && hit !== all) ? hit : hit.slice(0, 8);
+            box.replaceChildren(...list.map(l => {
+                const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.classList.toggle('mine', own.includes(l)); b.setAttribute('aria-pressed', ticketPlain(l) === q);
+                b.onclick = () => { input.value = l; if (where === 'tk') { const s = TICKET_SHOPS.find(s => s[1] === l), c = ticketCategory(l, s ? s[2] : ''); if (c) tk('cat').value = c; } showShops(where, shopAll[where]); };
+                return b;
+            }));
+            if (hit.length > list.length || more) { const b = document.createElement('button'); b.type = 'button'; b.className = 'more'; b.textContent = more ? 'Voir moins' : 'Voir tous'; b.onclick = () => showShops(where, !more); box.append(b); }
+        }
+        document.addEventListener('input', e => { if (e.target.id === 'label-input') showShops('label'); if (e.target.id === 'tk-label') showShops('tk'); });
+        document.addEventListener('change', e => { if (e.target.id === 'tk-cat') showShops('tk', shopAll.tk); });
+        function openManual() {
+            ticketRun++; document.getElementById('ticket').hidden = false; document.getElementById('ticket').scrollTop = 0;
+            showTicket({ amount: null, sure: true, date: todayLocalISODate(), label: '', kind: '', others: [] }, '', true);
+        }
+        async function saveTicket() {
+            const amount = readPositiveAmount('tk-amount'), categoryId = tk('cat').value, label = tk('label').value.trim(), date = tk('date').value || todayLocalISODate();
+            if (amount <= 0) { uiAlert('Indique le montant.'); return; }
+            if (!budgets.some(b => b.id === categoryId)) { uiAlert('Choisis une catégorie.'); return; }
+            if (transactions.some(t => t.amount === amount && localDateOf(t.date) === date) && !await uiConfirm(`Une dépense de ${formatMoneyFr(amount)} existe déjà à cette date.\n\nEnregistrer quand même ?`)) return;
+            if (date.slice(0, 7) !== budgetMonthKey && !await uiConfirm('La date de cette dépense n’est pas dans le mois ouvert. La dépense sera comptée dans le mois ouvert.\n\nContinuer ?')) return;
+            transactions.push({ id: 'tx_' + Date.now(), categoryId, amount, label, checked: tk('checked').checked, subCategory: '', date: operationDateToISO(date) });
+            saveData(); closeTicket(); uiAlert(`Dépense enregistrée : ${label ? label + ', ' : ''}${formatMoneyFr(amount)}.`);
+        }
+
         document.addEventListener('DOMContentLoaded', startBudget);
 
 
@@ -3695,6 +3887,7 @@ html body { padding-top: calc(1rem + env(safe-area-inset-top)); }
             }
             renderSubCategoryChips(catId);
             document.getElementById('modal').classList.remove('hidden');
+            showShops('label');
         }
 
         function closeModal() {
