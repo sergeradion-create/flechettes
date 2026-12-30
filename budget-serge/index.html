@@ -480,7 +480,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
         <div class="flex items-center gap-2">
             <div>
                 <p class="text-xs text-gray-500 font-medium">Bonjour 👋</p>
-                <h1 class="text-2xl font-bold text-slate-800">Budget Serge <small id="v-num">V7</small></h1>
+                <h1 class="text-2xl font-bold text-slate-800">Budget Serge <small id="v-num">V8</small></h1>
                 <p id="app-version-label" class="text-xs font-medium mt-0.5">V79 – Budget<br>26/12/2026 – 07h48</p>
             </div>
             <button id="global-alert-badge" onclick="switchTab('historique')" class="hidden items-center justify-center w-8 h-8 rounded-full text-lg animate-pulse" title="Voir les alertes">⚠️</button>
@@ -1877,22 +1877,27 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
             const lines = String(text).split(/\n/).map(l => l.trim()).filter(Boolean), plain = lines.map(ticketPlain);
             const amounts = l => [...l.replace(/(\d)[oO](?=[\d,.\s]|$)/g, '$10').matchAll(/(?<![\d.,\/:-])(\d{1,3}(?:[ .]\d{3})+|\d{1,5}) ?[.,] ?(\d{2})(?![\d%\/:]|[.,]\d| ?%)/g)].map(m => +(m[1].replace(/[ .]/g, '') + '.' + m[2])).filter(v => v > 0 && v < 20000);
             // Montant : la ligne « total » / « à payer » l'emporte sur TVA, hors taxe, monnaie rendue, remises...
-            const score = {}, seen = {}; const add = (v, p) => { score[v] = Math.max(score[v] ?? -99, p); };
+            const score = {}, seen = {}, soft = new Set(), items = []; let ended = false; const add = (v, p) => { score[v] = Math.max(score[v] ?? -99, p); };
             plain.forEach((l, i) => {
                 let here = amounts(l); here.forEach(v => { seen[v] = (seen[v] || 0) + 1; });
                 let p = 0;
                 if (/net a payer|total ttc|total a payer|montant (du|a payer|reel|ttc)|reste a payer|a payer|total eur|total cb/.test(l)) p = 10;
                 else if (/\bt[o0]ta[l1i]\b/.test(l)) p = 8;
                 else if (/montant|carte bancaire|\bcb\b|visa|mastercard|sans contact|paiement/.test(l)) p = 6;
-                if (/sous.?total|tva|\bh\.?t\b|hors taxe|rendu|monnaie|remise|economi|avantage|cagnott|fidelit|eligible|titre.?rest|ticket.?rest|cumul|points|prix.{0,4}\/|\/ ?(kg|l)\b/.test(l)) p = Math.min(p, 0) - 6;
+                if (p >= 8) ended = true;
+                if (/par pers|\/ ?pers|par convive|par couvert|chacun/.test(l)) p = -6; // part de chacun, jamais le total
+                else if (/sous.?total|tva|\bh\.?t\b|hors taxe|rendu|monnaie|remise|economi|avantage|cagnott|fidelit|eligible|titre.?rest|ticket.?rest|cumul|points|prix.{0,4}\/|\/ ?(kg|l)\b/.test(l)) p = Math.min(p, 0) - 6;
                 else if (/espece/.test(l)) p = 2;
                 if (!here.length && p >= 8 && plain[i + 1] && !/[a-z]{4}/.test(plain[i + 1])) here = amounts(plain[i + 1]);
+                if (!here.length && p >= 8) { const m = l.match(/(?<![\d.,\/:-])(\d{1,4}) (\d{2})\W*$/); if (m && +m[1]) { here = [+(m[1] + '.' + m[2])]; soft.add(here[0]); p = 7; } } // virgule non lue : à confirmer
+                if (!ended && !p && here.length && /[a-z]{3}/.test(l)) items.push(here[here.length - 1]);
                 here.forEach((v, k) => add(v, p - (k < here.length - 1 ? 1 : 0)));
             });
             const all = Object.keys(score).map(Number), rank = v => score[v] * 10 + Math.min(3, seen[v] || 1) * 3;
             all.sort((a, b) => rank(b) - rank(a) || b - a);
-            const best = all[0] ?? null, strong = all.filter(v => score[v] >= 6), sure = best !== null && score[best] >= 6 && strong.length === 1 && !all.some(v => v > best && score[v] >= 0 && score[v] !== 2 && score[v] !== 1);
-            const amount = best === null ? null : sure ? best : (score[best] >= 6 ? best : Math.max(...all.filter(v => score[v] >= 0), 0)) || null;
+            const best = all[0] ?? null, strong = all.filter(v => score[v] >= 6), sure = best !== null && score[best] >= 6 && strong.length === 1 && !soft.has(best) && !all.some(v => v > best && score[v] >= 0 && score[v] !== 2 && score[v] !== 1);
+            const sum = Math.round(items.reduce((a, b) => a + b, 0) * 100) / 100, proved = best !== null && score[best] >= 6 && items.length > 1 && Math.abs(sum - best) < .005 && !strong.some(v => v !== best && score[v] >= 9);
+            const amount = best === null ? null : sure || proved ? best : (score[best] >= 6 ? best : Math.max(...all.filter(v => score[v] >= 0), 0)) || null;
             // Date : jj/mm/aa, jj-mm-aaaa, jj.mm.aa ; jamais dans le futur, ni plus vieille qu'un an
             const today = todayLocalISODate(); let date = null;
             for (const m of text.matchAll(/(?<!\d)([0-3]?\d) ?[\/.\-] ?([01]?\d) ?[\/.\-] ?(20\d{2}|\d{2})(?!\d)/g)) {
@@ -1908,7 +1913,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
             const eatName = plain.slice(0, 4).findIndex(l => /\b(restaurant|brasserie|pizzeria|creperie|cafeteria|bistrot?|trattoria|kebab)\b/.test(l) && !/titre|ticket|carte|cheque/.test(l)), eat = eatName >= 0 || (!shop && /\bcouverts? ?[:x]? ?\d|\b\d{1,2} ?couverts?\b|\btable ?(?:n[o°.]?)? ?:? ?\d/.test(whole));
             let label = shop && !(eatName >= 0 && ['course', 'restaurant'].includes(shop[2])) ? shop[1] : '';
             if (!label && eatName >= 0) label = lines[eatName].replace(/[^\p{L}\d '&.-]/gu, '').trim().slice(0, 30);
-            if (!label) { const l = lines.slice(0, 6).find(x => (x.match(/\p{L}/gu) || []).length >= 4 && (x.match(/\p{L}/gu) || []).length / x.length > .6 && !/ticket|bienvenue|merci|facture|siret|\brue\b|avenue|t[ée]l/i.test(x)); if (l) label = l.replace(/[^\p{L}\d '&.-]/gu, '').trim().slice(0, 30); }
+            if (!label) { const l = lines.slice(0, 6).map(x => x.replace(/\s+/g, ' ').replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, '')).find(x => (x.match(/\p{L}/gu) || []).length >= 4 && (x.match(/\p{L}/gu) || []).length / x.length > .6 && !/ticket|bienvenue|merci|facture|siret|\brue\b|avenue|boulevard|\bchemin\b|\broute de\b|^\d+ ?(?:bis|ter)?,? ?(?:place|pl|all[ée]e|impasse|quai|cours|zone|za|zi)\b|t[ée]l/i.test(x)); if (l) label = l.replace(/[^\p{L}\d '&.-]/gu, '').trim().slice(0, 30); }
             const others = all.filter(v => v !== amount && score[v] >= 0).slice(0, 4);
             // Carburant : on ignore les publicités, puis il faut un nom de carburant avec une pompe, un vrai volume (4 L et plus) ou un prix au litre.
             // Preuve la plus forte : volume × prix au litre = total du ticket.
@@ -1917,7 +1922,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
             const fuelName = /\bsp ?-?9[58]\b|sans plomb|gazole|gasoil|gas-oil|\bdiesel\b|super ?ethanol|\be ?-?85\b/, named = fuelName.test(useful), pump = /\bpompe\b|\bpiste\b|\bpistolet\b/.test(useful);
             const proof = amount && litres.some(l => rates.some(r => Math.abs(l * r - amount) <= Math.max(.06, amount * .015))), fuel = !!(proof || (named && (pump || litres.length || rates.length)) || (pump && litres.length && rates.length));
             const doubt = !fuel && (pump || litres.length > 0 || fuelName.test(whole) || (eat && shop && shop[2] !== 'restaurant')); // indices contradictoires : on demande de vérifier
-            return { amount, sure, date, label, kind: fuel ? 'essence' : eat ? 'restaurant' : shop ? shop[2] : '', fuel, doubt, others };
+            return { amount, sure: sure || proved, conf: amount === null ? -99 : score[amount], date, label, kind: fuel ? 'essence' : eat ? 'restaurant' : shop ? shop[2] : '', fuel, doubt, others };
         }
         // Un même magasin peut vendre des courses et du carburant : c'est le contenu du ticket qui tranche, pas seulement l'enseigne
         function ticketCategory(label, kind, fuel) {
@@ -2140,10 +2145,10 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
                     worker = await Tesseract.createWorker('fra', 1, { workerPath: base + 'worker.min.js', corePath: base, langPath: base, workerBlobURL: false, gzip: true, cacheMethod: 'none', logger: m => { if (live() && m.status === 'recognizing text') tk('bar').style.width = Math.round(15 + 85 * m.progress) + '%'; }, errorHandler: () => {} });
                     await worker.setParameters({ tessedit_pageseg_mode: '4', preserve_interword_spaces: '1' });
                     let r = parseTicket((await worker.recognize(canvas, { rotateAuto: true })).data.text);
-                    if (!r.sure) { await worker.setParameters({ tessedit_pageseg_mode: '6' }); const r2 = parseTicket((await worker.recognize(canvas, { rotateAuto: true })).data.text); if (r2.sure || !r.amount) r = { ...r2, date: r2.date || r.date, label: r2.label || r.label, kind: r2.kind || r.kind }; else { r.date = r.date || r2.date; } }
+                    if (!r.sure) { await worker.setParameters({ tessedit_pageseg_mode: '6' }); const r2 = parseTicket((await worker.recognize(canvas, { rotateAuto: true })).data.text); if (r2.sure || !r.amount || r2.conf > r.conf) r = { ...r2, date: r2.date || r.date, label: r2.label || r.label, kind: r2.kind || r.kind }; else { r.date = r.date || r2.date; } }
                     if (!r.sure && shotCrop) { // le cadrage a pu couper le total : on relit la photo entière
                         await worker.setParameters({ tessedit_pageseg_mode: '4' }); const r3 = parseTicket((await worker.recognize(await ticketCanvas(full), { rotateAuto: true })).data.text);
-                        if (r3.sure) { r = { ...r3, date: r3.date || r.date, label: r3.label || r.label, kind: r3.kind || r.kind }; }
+                        if (r3.sure || (r3.amount && r3.conf > r.conf)) { r = { ...r3, date: r3.date || r.date, label: r3.label || r.label, kind: r3.kind || r.kind }; }
                     }
                     return r;
                 })();
@@ -2294,7 +2299,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
                 card('Changer de mois', mk('p', {}, `Mois en cours : ${budgetMonthLabel()}. À faire quand tout est passé à la banque. L’argent qui reste est gardé pour le mois suivant.`), btn('Commencer le mois suivant', () => askCloseMonth()), historyData.length ? btn('Revenir au mois d’avant', () => undoLastClosure()) : null),
                 card('Affichage', mk('p', {}, 'L’affichage complet montre tous les onglets : pointage, analyses, épargne, projets, prêts. Tes données restent les mêmes et tu peux revenir ici quand tu veux.'), btn('Passer à l’affichage complet', () => setMode(false))),
                 card('Les mots de l’affichage complet', line('Pointer', 'cocher ce qui est passé à la banque'), line('Rapprochement', 'comparer avec sa banque'), line('Clôturer', 'finir le mois'), line('Prévisionnel', 'ce qui restera en fin de mois')),
-                card('Version 7 du 30/12/2026', mk('p', {}, 'Nouveau : contour du ticket en direct, la photo part toute seule. La photo gardée est nettoyée comme avec un scanner. Depuis la V6 : catégorie Restaurant.'))];
+                card('Version 8 du 30/12/2026', mk('p', {}, 'Nouveau : le total TTC n’est plus confondu avec le total par personne, et il est vérifié en additionnant les articles. Depuis la V7 : contour du ticket en direct, photo nettoyée.'))];
         }
         function renderSimple() {
             if (!isSimple()) return;
