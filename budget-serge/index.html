@@ -468,7 +468,7 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
         <div class="flex items-center gap-2">
             <div>
                 <p class="text-xs text-gray-500 font-medium">Bonjour 👋</p>
-                <h1 class="text-2xl font-bold text-slate-800">Budget Serge <small id="v-num">V4</small></h1>
+                <h1 class="text-2xl font-bold text-slate-800">Budget Serge <small id="v-num">V5</small></h1>
                 <p id="app-version-label" class="text-xs font-medium mt-0.5">V79 – Budget<br>26/12/2026 – 07h48</p>
             </div>
             <button id="global-alert-badge" onclick="switchTab('historique')" class="hidden items-center justify-center w-8 h-8 rounded-full text-lg animate-pulse" title="Voir les alertes">⚠️</button>
@@ -1895,17 +1895,22 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
             let label = shop ? shop[1] : '';
             if (!label) { const l = lines.slice(0, 6).find(x => (x.match(/\p{L}/gu) || []).length >= 4 && (x.match(/\p{L}/gu) || []).length / x.length > .6 && !/ticket|bienvenue|merci|facture|siret|\brue\b|avenue|t[ée]l/i.test(x)); if (l) label = l.replace(/[^\p{L}\d '&.-]/gu, '').trim().slice(0, 30); }
             const others = all.filter(v => v !== amount && score[v] >= 0).slice(0, 4);
-            return { amount, sure, date, label, kind: shop ? shop[2] : '', others };
+            // Carburant : on ignore les publicités, puis il faut un nom de carburant avec une pompe, un vrai volume (4 L et plus) ou un prix au litre.
+            // Preuve la plus forte : volume × prix au litre = total du ticket.
+            const useful = plain.filter(l => !/offert|\bbons?\b|remise|\bcts?\b|centimes|points|profite|gagne|cagnott|fidelit|avantage|valable|jusqu/.test(l)).join('\n'), num = s => +s.replace(/\s/g, '').replace(',', '.');
+            const litres = [...useful.matchAll(/(\d{1,3}[.,] ?\d{2}) ?l(?:itres?)?\b|(?:volume|litres?|quantite|qte)\D{0,6}(\d{1,3}[.,] ?\d{2})/g)].map(m => num(m[1] || m[2])).filter(v => v >= 4), rates = [...useful.matchAll(/(?<![\d.,])([0-3][.,]\d{3})(?!\d| ?kg)/g)].map(m => num(m[1])).filter(v => v > .5);
+            const fuelName = /\bsp ?-?9[58]\b|sans plomb|gazole|gasoil|gas-oil|\bdiesel\b|super ?ethanol|\be ?-?85\b/, named = fuelName.test(useful), pump = /\bpompe\b|\bpiste\b|\bpistolet\b/.test(useful);
+            const proof = amount && litres.some(l => rates.some(r => Math.abs(l * r - amount) <= Math.max(.06, amount * .015))), fuel = !!(proof || (named && (pump || litres.length || rates.length)) || (pump && litres.length && rates.length));
+            const doubt = !fuel && (pump || litres.length > 0 || fuelName.test(whole)); // indices contradictoires : on demande de vérifier
+            return { amount, sure, date, label, kind: fuel ? 'essence' : shop ? shop[2] : '', fuel, doubt, others };
         }
-        function ticketCategory(label, kind) {
-            const p = ticketPlain(label), past = label && [...transactions].reverse().find(t => ticketPlain(t.label || '') === p && budgets.some(b => b.id === t.categoryId));
-            if (past) return past.categoryId; // même magasin que la dernière fois
-            for (const m of label ? [...historyData].reverse() : []) { // y compris dans les mois clôturés
-                const t = [...(m.operations?.transactions || [])].reverse().find(t => ticketPlain(t.label || '') === p), b = t && budgets.find(b => b.name === t.cat);
-                if (b) return b.id;
-            }
-            const re = TICKET_KINDS[kind], b = re && budgets.find(b => re.test(ticketPlain(b.name)));
-            return b ? b.id : '';
+        // Un même magasin peut vendre des courses et du carburant : c'est le contenu du ticket qui tranche, pas seulement l'enseigne
+        function ticketCategory(label, kind, fuel) {
+            const p = ticketPlain(label), gas = b => TICKET_KINDS.essence.test(ticketPlain(b.name)), re = TICKET_KINDS[kind], usual = re && budgets.find(b => re.test(ticketPlain(b.name)));
+            const past = !label ? [] : [...historyData.flatMap(m => (m.operations?.transactions || []).filter(t => ticketPlain(t.label || '') === p).map(t => budgets.find(b => b.name === t.cat))), ...transactions.filter(t => ticketPlain(t.label || '') === p).map(t => budgets.find(b => b.id === t.categoryId))].filter(b => b && b.id !== 'cat_report').reverse();
+            const fits = past.filter(b => fuel ? gas(b) : fuel === false && kind !== 'essence' ? !gas(b) : true);
+            if (fuel === undefined && kind === 'course') { const food = past.find(b => !gas(b)); if (food) return food.id; } // choix du magasin à la main
+            return fits[0]?.id || usual?.id || '';
         }
         // Photo -> image grise à éclairage égalisé, plus facile à lire
         async function ticketCanvas(img) {
@@ -2061,8 +2066,8 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
             tk('title').textContent = manual ? 'Nouvelle dépense' : 'Vérifie le ticket'; tk('img').hidden = !!manual; if (manual) tk('frame').hidden = true; tk('keep-line').hidden = !shotFull; tk('keep').checked = !!shotFull; tk('again').textContent = manual ? '📷 Photo' : 'Reprendre';
             tk('wait').hidden = true; tk('form').hidden = false;
             tk('amount').value = r.amount ? r.amount.toFixed(2) : ''; tk('label').value = r.label; tk('date').value = r.date || todayLocalISODate(); tk('checked').checked = false;
-            const sel = tk('cat'), cat = ticketCategory(r.label, r.kind); sel.replaceChildren(new Option('Choisis une catégorie', ''), ...budgets.map(b => new Option(`${b.icon || ''} ${b.name}`, b.id))); sel.value = cat;
-            const todo = []; if (!r.amount) todo.push('le montant'); else if (!r.sure) todo.push('le montant (total non repéré avec certitude)'); if (!r.date) todo.push('la date (non trouvée, date du jour mise)'); if (!r.label) todo.push('le magasin'); if (!cat) todo.push('la catégorie');
+            const sel = tk('cat'), cat = ticketCategory(r.label, r.kind, manual ? undefined : !!r.fuel); sel.replaceChildren(new Option('Choisis une catégorie', ''), ...budgets.map(b => new Option(`${b.icon || ''} ${b.name}`, b.id))); sel.value = cat;
+            const todo = []; if (!r.amount) todo.push('le montant'); else if (!r.sure) todo.push('le montant (total non repéré avec certitude)'); if (!r.date) todo.push('la date (non trouvée, date du jour mise)'); if (!r.label) todo.push('le magasin'); if (!cat || (r.kind === 'essence' && !r.fuel) || r.doubt) todo.push('la catégorie');
             tk('note').textContent = why || (todo.length ? 'À vérifier : ' + todo.join(', ') + '.' : 'Compare avec le ticket avant d’enregistrer.'); tk('note').classList.toggle('warn', !!(why || todo.length));
             tk('others').replaceChildren(...r.others.map(v => { const b = document.createElement('button'); b.type = 'button'; b.textContent = formatMoneyFr(v); b.onclick = () => { tk('amount').value = v.toFixed(2); }; return b; })); tk('others-wrap').hidden = !r.others.length; tk('note').hidden = !!manual; showShops('tk');
         }
@@ -2199,7 +2204,7 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
                 card('Changer de mois', mk('p', {}, `Mois en cours : ${budgetMonthLabel()}. À faire quand tout est passé à la banque. L’argent qui reste est gardé pour le mois suivant.`), btn('Commencer le mois suivant', () => askCloseMonth()), historyData.length ? btn('Revenir au mois d’avant', () => undoLastClosure()) : null),
                 card('Affichage', mk('p', {}, 'L’affichage complet montre tous les onglets : pointage, analyses, épargne, projets, prêts. Tes données restent les mêmes et tu peux revenir ici quand tu veux.'), btn('Passer à l’affichage complet', () => setMode(false))),
                 card('Les mots de l’affichage complet', line('Pointer', 'cocher ce qui est passé à la banque'), line('Rapprochement', 'comparer avec sa banque'), line('Clôturer', 'finir le mois'), line('Prévisionnel', 'ce qui restera en fin de mois')),
-                card('Version 4 du 30/12/2026', mk('p', {}, 'Nouveau : ticket recadré tout seul, photo gardée avec la dépense, avertissement si un salaire ou une charge n’est pas passé quand tu changes de mois.'))];
+                card('Version 5 du 30/12/2026', mk('p', {}, 'Nouveau : courses et carburant sont distingués, même dans le même magasin. Depuis la V4 : ticket recadré tout seul, photo gardée avec la dépense, avertissement si un salaire ou une charge n’est pas passé quand tu changes de mois.'))];
         }
         function renderSimple() {
             if (!isSimple()) return;
