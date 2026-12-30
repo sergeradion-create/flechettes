@@ -416,6 +416,12 @@ html body #simple .s-ok { grid-column: 2 / -1; background: #DCF3E3; color: #1453
 html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; } input::-webkit-date-and-time-value { text-align: left; min-height: 1.4em; }
 #tk-img { height: 38dvh; } #ticket #tk-frame { background: none; text-decoration: underline; min-height: 40px !important; }
 #tk-open .wide { grid-column: 1 / -1; min-height: 48px !important; background: #E8ECF1; color: #0F172A; }
+#scan { position: fixed; inset: 0; z-index: 170; background: #000; color: #fff; display: flex; flex-direction: column; padding: calc(8px + env(safe-area-inset-top)) 0 calc(8px + env(safe-area-inset-bottom)); } #scan[hidden] { display: none; }
+.sc-top { padding: 4px 18px 10px; display: grid; gap: 8px; text-align: center; font-size: 19px; font-weight: 700; line-height: 1.3; } .sc-track { height: 6px; border-radius: 9px; background: #ffffff33; overflow: hidden; } #sc-bar { display: block; height: 100%; width: 0; background: #4ADE80; }
+.sc-view { position: relative; flex: 1; min-height: 0; } #sc-video, #sc-svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; } #sc-shape { fill: #FFB2742b; stroke: #FF9A4D; stroke-width: 4px; stroke-linejoin: round; vector-effect: non-scaling-stroke; } #sc-shape.ok { fill: #4ADE8033; stroke: #4ADE80; stroke-width: 6px; }
+#sc-help { position: absolute; left: 24px; right: 24px; top: 30%; background: #fff; color: #0F172A; border-radius: 16px; padding: 16px; font-size: 17px; } #sc-help[hidden] { display: none; }
+.sc-foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 10px 18px 4px; } html body #scan button { min-height: 46px; border-radius: 14px; background: #ffffff26; color: #fff; font-size: 16px; font-weight: 700; padding: 8px 14px; } .sc-foot button:first-child { justify-self: start; } html body #scan #sc-light { justify-self: end; } html body #scan #sc-light[aria-pressed=true] { background: #FDE68A; color: #0F172A; } html body #scan #sc-light[hidden] { display: none; }
+html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; background: #fff; border: 5px solid #000; box-shadow: 0 0 0 4px #fff; padding: 0; } #sc-shot:disabled { opacity: .35; } html body #scan .sc-alt { background: none; text-decoration: underline; font-size: 15px; align-self: center; }
 #photos { position: fixed; inset: 0; z-index: 155; background: #fff; color: #0F172A; overflow-y: auto; font-size: 16px; line-height: 1.4; padding: calc(16px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom)); } #photos[hidden] { display: none; }
 #photos h2 { font-size: 21px; font-weight: 800; } html body #photos button { min-height: 46px; border-radius: 14px; background: #E8ECF1; color: #0F172A; font-weight: 700; padding: 8px 14px; } html body #photos button.s-main { background: #C54B00; color: #fff; }
 .ph-big { width: 100%; border: 1px solid #CBD5E1; border-radius: 12px; } .ph-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } html body #photos .ph-grid button { display: grid; gap: 4px; padding: 6px; font-size: 14px; align-content: start; } .ph-grid img { width: 100%; height: 120px; object-fit: cover; object-position: top; border-radius: 9px; } .ph-grid small { font-weight: 400; overflow-wrap: anywhere; }
@@ -437,9 +443,15 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
             <label class="tk-line"><input type="checkbox" id="tk-checked"> Déjà débité sur le compte</label>
             <label class="tk-line" id="tk-keep-line"><input type="checkbox" id="tk-keep"> Garder la photo du ticket</label>
             <button type="button" class="tk-ok" onclick="saveTicket()">Enregistrer la dépense</button>
-            <div class="tk-two"><button type="button" id="tk-again" onclick="tk('file').value='';tk('file').click()">Reprendre</button><button type="button" onclick="closeTicket()">Annuler</button></div>
+            <div class="tk-two"><button type="button" id="tk-again" onclick="openScan()">Reprendre</button><button type="button" onclick="closeTicket()">Annuler</button></div>
         </div>
     </div></div>
+    <div id="scan" hidden role="dialog" aria-modal="true" aria-label="Photo du ticket">
+        <div class="sc-top"><p id="sc-say" role="status"></p><div class="sc-track"><i id="sc-bar"></i></div></div>
+        <div class="sc-view"><video id="sc-video" playsinline muted autoplay></video><svg id="sc-svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><polygon id="sc-shape"/></svg><p id="sc-help" hidden></p></div>
+        <div class="sc-foot"><button type="button" onclick="closeScan()">Annuler</button><button type="button" id="sc-shot" aria-label="Prendre la photo maintenant" onclick="scShoot(scan.quad)"></button><button type="button" id="sc-light" hidden aria-pressed="false" onclick="scLight()">Lampe</button></div>
+        <button type="button" class="sc-alt" onclick="takePhoto()">Photo normale ou photo déjà prise</button>
+    </div>
     <div id="photos" hidden role="dialog" aria-modal="true" aria-label="Mes tickets"></div>
     <div id="wiz" hidden role="dialog" aria-modal="true" aria-label="Guide de réglage"></div>
     <div id="mode-ask" hidden role="dialog" aria-modal="true"><div>
@@ -468,7 +480,7 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
         <div class="flex items-center gap-2">
             <div>
                 <p class="text-xs text-gray-500 font-medium">Bonjour 👋</p>
-                <h1 class="text-2xl font-bold text-slate-800">Budget Serge <small id="v-num">V6</small></h1>
+                <h1 class="text-2xl font-bold text-slate-800">Budget Serge <small id="v-num">V7</small></h1>
                 <p id="app-version-label" class="text-xs font-medium mt-0.5">V79 – Budget<br>26/12/2026 – 07h48</p>
             </div>
             <button id="global-alert-badge" onclick="switchTab('historique')" class="hidden items-center justify-center w-8 h-8 rounded-full text-lg animate-pulse" title="Voir les alertes">⚠️</button>
@@ -726,7 +738,7 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
     <div id="tab-variables" class="hidden space-y-4">
         <div id="tk-open">
             <button type="button" onclick="openManual()">✍️ Saisir à la main</button>
-            <button type="button" onclick="tk('file').click()">📷 Photo du ticket</button>
+            <button type="button" onclick="openScan()">📷 Photo du ticket</button>
             <button type="button" class="wide" onclick="openPhotos()">🧾 Mes tickets</button>
         </div>
         <div id="variables-unpaid-box" class="rounded-3xl p-4 border-2 bg-amber-50 border-amber-200 text-amber-900 shadow-sm">
@@ -1931,7 +1943,7 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
         }
         // --- Recadrage automatique : cherche le papier clair sur le fond, puis le redresse comme un scanner ---
         // Plusieurs seuils sont essayés ; on garde la forme la plus rectangulaire dont les 4 bords sont nets.
-        function findPaper(px, w, h) { // px : RGBA ; renvoie 4 coins (haut-gauche, haut-droit, bas-droit, bas-gauche) ou null
+        function findPaper(px, w, h, grow = 4) { // px : RGBA ; renvoie 4 coins (haut-gauche, haut-droit, bas-droit, bas-gauche) ou null
             const n = w * h, lum = new Float32Array(n), chans = [new Uint8Array(n), new Uint8Array(n)];
             for (let i = 0; i < n; i++) { const r = px[i * 4], g = px[i * 4 + 1], b = px[i * 4 + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b); chans[0][i] = mn; chans[1][i] = Math.max(0, mn - .8 * (mx - mn)); lum[i] = Math.log(12 + mn); }
             const pass = (src, r, val) => { // dilatation (val=1) ou érosion (val=0) en deux passes
@@ -1976,7 +1988,7 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
             }
             if (!best) return null; const { cx, cy } = best; let quad = best.quad;
             const f = quad.reduce((m, p, i) => p[0] + p[1] < quad[m][0] + quad[m][1] ? i : m, 0); quad = [0, 1, 2, 3].map(i => quad[(f + i) % 4]);
-            const grow = 4; return quad.map(([x, y]) => [x + Math.sign(x - cx) * grow, y + Math.sign(y - cy) * grow].map((v, i) => Math.max(0, Math.min(i ? h - 1 : w - 1, v))));
+            return quad.map(([x, y]) => [x + Math.sign(x - cx) * grow, y + Math.sign(y - cy) * grow].map((v, i) => Math.max(0, Math.min(i ? h - 1 : w - 1, v))));
         }
         function warpPaper(src, q) { // q en pixels de l'image source
             const D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); let W = Math.max(D(q[0], q[1]), D(q[3], q[2])), H = Math.max(D(q[0], q[3]), D(q[1], q[2])); const k = Math.min(1, 1300 / W, 3600 / H); W = Math.max(20, Math.round(W * k)); H = Math.max(20, Math.round(H * k));
@@ -1991,9 +2003,84 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
             try { await new Promise((ok, ko) => { img.onload = ok; img.onerror = () => ko(new Error('image')); img.src = url; }); const W = img.naturalWidth, H = img.naturalHeight, k = Math.min(1, Math.sqrt(12e6 / (W * H))), c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k); c.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, c.width, c.height); return c; }
             finally { URL.revokeObjectURL(url); }
         }
-        function cropTicket(full) {
+        // --- Appareil photo avec contour en direct : la photo part toute seule quand le ticket est entier et ne bouge plus ---
+        const scan = { on: 0, stream: null, worker: null };
+        const scEl = id => document.getElementById('sc-' + id);
+        const scWait = ms => new Promise(r => setTimeout(r, ms));
+        function closeScan() {
+            scan.on++; document.getElementById('scan').hidden = true; scan.stream?.getTracks().forEach(t => t.stop()); scan.stream = null; scan.worker?.terminate(); scan.worker = null; scEl('video').srcObject = null;
+        }
+        function scFinder() { // la recherche du contour tourne à part pour que l'image reste fluide
+            const src = findPaper.toString() + ';onmessage=e=>{let q=null;try{q=findPaper(new Uint8ClampedArray(e.data.d),e.data.w,e.data.h,1.5)}catch(x){}postMessage(q)}';
+            let w = null; try { const u = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })); w = new Worker(u); setTimeout(() => URL.revokeObjectURL(u), 5000); } catch (e) {}
+            scan.worker = w;
+            return im => new Promise(ok => { const here = () => { try { ok(findPaper(im.data, im.width, im.height, 1.5)); } catch (e) { ok(null); } }; if (!w) { here(); return; } w.onmessage = e => ok(e.data); w.onerror = () => { w.terminate(); w = scan.worker = null; here(); }; w.postMessage({ d: im.data.buffer.slice(0), w: im.width, h: im.height }); });
+        }
+        async function scCamera() {
+            const size = { width: { ideal: 3840 }, height: { ideal: 2160 } }, ask = v => navigator.mediaDevices.getUserMedia({ audio: false, video: { ...size, ...v } });
+            let s = await ask({ facingMode: { ideal: 'environment' } });
+            try { // iPhone Pro : l'appareil arrière « triple » ou « double » passe seul en gros plan quand on s'approche
+                const now = s.getVideoTracks()[0].label, best = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput' && /arri[eè]re|back/i.test(d.label)), pick = best.find(d => /triple/i.test(d.label)) || best.find(d => /dual wide|double grand/i.test(d.label));
+                if (pick && pick.label !== now) { s.getTracks().forEach(t => t.stop()); s = await ask({ deviceId: { exact: pick.deviceId } }).catch(() => ask({ facingMode: { ideal: 'environment' } })); }
+            } catch (e) { if (!s.active) throw e; }
+            return s;
+        }
+        function scSharp(v, q) { // netteté au centre du ticket, en pleine définition
+            const W = v.videoWidth, H = v.videoHeight, cx = q ? q.reduce((s, p) => s + p[0], 0) / 4 : W / 2, cy = q ? q.reduce((s, p) => s + p[1], 0) / 4 : H / 2, n = Math.min(480, W, H), c = scan.probe ||= document.createElement('canvas'); c.width = c.height = n;
+            const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(v, Math.max(0, Math.min(W - n, cx - n / 2)), Math.max(0, Math.min(H - n, cy - n / 2)), n, n, 0, 0, n, n); const d = x.getImageData(0, 0, n, n).data; let s = 0;
+            for (let j = 1; j < n - 1; j += 2) for (let i = 1; i < n - 1; i++) { const p = (j * n + i) * 4 + 1, l = 4 * d[p] - d[p - 4] - d[p + 4] - d[p - n * 4] - d[p + n * 4]; s += l * l; } return s;
+        }
+        async function scShoot(q) { // plusieurs images de suite, on garde la plus nette
+            if (scan.busy) return; scan.busy = true; const run = scan.on, v = scEl('video');
+            try {
+                scEl('say').textContent = 'Photo…'; let best = -1; const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; const x = c.getContext('2d', { willReadFrequently: true });
+                for (let i = 0; i < 5; i++) { const s = scSharp(v, q); if (s > best) { best = s; x.drawImage(v, 0, 0); } await scWait(70); if (run !== scan.on) return; }
+                closeScan(); readTicket(c, q);
+            } finally { scan.busy = false; }
+        }
+        function takePhoto() { closeScan(); tk('file').value = ''; tk('file').click(); }
+        async function openScan() {
+            if (!navigator.mediaDevices?.getUserMedia) { takePhoto(); return; }
+            closeScan(); const run = scan.on, v = scEl('video'), shape = scEl('shape'), say = scEl('say'); scan.quad = null; scan.busy = false;
+            document.getElementById('scan').hidden = false; shape.setAttribute('points', ''); shape.classList.remove('ok'); scEl('shot').disabled = true; scEl('light').hidden = true; scEl('bar').style.width = '0'; scEl('help').hidden = true; say.textContent = 'Ouverture de l’appareil photo…';
+            try { const s = await scCamera(); if (run !== scan.on) { s.getTracks().forEach(t => t.stop()); return; } scan.stream = s; v.srcObject = s; await v.play(); for (let i = 0; i < 40 && !v.videoWidth; i++) await scWait(50); if (!v.videoWidth) throw new Error('image vide'); }
+            catch (e) { if (run !== scan.on) return; console.warn('camera', e); say.textContent = 'L’appareil photo en direct ne s’ouvre pas.'; scEl('help').textContent = e?.name === 'NotAllowedError' ? 'Si l’iPhone demande l’accès à la caméra, touche Autoriser. Sinon, utilise le bouton « Photo normale ».' : 'Utilise le bouton « Photo normale ».'; scEl('help').hidden = false; return; }
+            if (run !== scan.on) return; const track = scan.stream.getVideoTracks()[0]; track.onended = () => { if (run === scan.on) { say.textContent = 'L’appareil photo s’est arrêté. Ferme puis recommence.'; scEl('shot').disabled = true; } };
+            try { if (track.getCapabilities?.().torch) { scEl('light').hidden = false; scEl('light').setAttribute('aria-pressed', 'false'); } } catch (e) {}
+            scEl('shot').disabled = false; const find = scFinder(), c = document.createElement('canvas'); let shown = null, calm = 0, since = 0, lost = performance.now(), last = 0;
+            const paint = () => { if (run !== scan.on) return; if (scan.quad) { shown = shown ? shown.map((p, i) => p.map((n, k) => n + (scan.quad[i][k] - n) * .35)) : scan.quad.map(p => [...p]); shape.setAttribute('points', shown.map(p => p.map(n => n.toFixed(1)).join()).join(' ')); } else if (shown) { shown = null; shape.setAttribute('points', ''); } requestAnimationFrame(paint); }; paint();
+            while (run === scan.on) {
+                if (scan.busy || document.hidden || v.readyState < 2) { await scWait(120); continue; }
+                const W = v.videoWidth, H = v.videoHeight, k = 320 / Math.max(W, H); c.width = Math.round(W * k); c.height = Math.round(H * k); scEl('svg').setAttribute('viewBox', `0 0 ${W} ${H}`);
+                const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(v, 0, 0, c.width, c.height);
+                const found = await find(x.getImageData(0, 0, c.width, c.height)); if (run !== scan.on) return; if (scan.busy) continue; const t = performance.now();
+                if (!found) { if (t - last > 450) { scan.quad = null; calm = 0; } if (t - last > 450 && t - lost > 500) say.textContent = t - lost > 5000 ? 'Contour non trouvé : mets un fond foncé, ou touche le rond blanc.' : 'Vise le ticket en entier.'; shape.classList.remove('ok'); scEl('bar').style.width = '0'; await scWait(40); continue; }
+                const q = found.map(p => [p[0] / k, p[1] / k]), old = scan.quad, M = Math.max(W, H), move = old ? Math.max(...q.map((p, i) => Math.hypot(p[0] - old[i][0], p[1] - old[i][1]))) / M : 1; scan.quad = q; last = lost = t;
+                const size = Math.abs(q.reduce((s, p, i) => { const z = q[(i + 1) % 4]; return s + p[0] * z[1] - z[0] * p[1]; }, 0)) / 2 / (W * H), cut = q.filter(p => p[0] < W * .015 || p[1] < H * .015 || p[0] > W * .985 || p[1] > H * .985).length;
+                if (cut || size < .12 || move > .025) { calm = 0; since = t; shape.classList.remove('ok'); scEl('bar').style.width = '0'; say.textContent = cut ? 'Recule un peu : le ticket dépasse.' : size < .12 ? 'Rapproche-toi un peu.' : 'Ne bouge plus…'; }
+                else { calm++; shape.classList.add('ok'); say.textContent = 'Ne bouge plus…'; scEl('bar').style.width = Math.min(100, Math.round((t - since) / 9)) + '%'; if (calm >= 3 && t - since > 900) { await scShoot(q); return; } }
+                await scWait(40);
+            }
+        }
+        async function scLight() { const b = scEl('light'), on = b.getAttribute('aria-pressed') !== 'true'; try { await scan.stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: on }] }); b.setAttribute('aria-pressed', on); } catch (e) { b.hidden = true; } }
+        document.addEventListener('visibilitychange', () => { if (document.hidden && !document.getElementById('scan').hidden) closeScan(); });
+        // Aspect « scanner » de la photo gardée : papier blanc, ombres effacées, texte plus foncé, couleurs conservées
+        function cleanScan(src) {
+            const w = src.width, h = src.height, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(src, 0, 0); const im = x.getImageData(0, 0, w, h), d = im.data;
+            const cell = Math.max(12, Math.round(w / 32)), gw = Math.ceil(w / cell), gh = Math.ceil(h / cell), g = new Float32Array(gw * gh * 3), hist = new Uint32Array(256);
+            for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) { // clarté du papier dans chaque case : la moyenne des points les plus clairs
+                const v = []; for (let y = gy * cell; y < Math.min(h, (gy + 1) * cell); y += 3) for (let z = gx * cell; z < Math.min(w, (gx + 1) * cell); z += 3) { const p = (y * w + z) * 4; v.push([d[p] + d[p + 1] + d[p + 2], p]); }
+                v.sort((a, b) => b[0] - a[0]); const n = Math.max(1, v.length >> 2); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) g[(gy * gw + gx) * 3 + k] += d[v[i][1] + k] / n; hist[Math.round(v[0][0] / 3)]++;
+            }
+            let top = 255, seen = 0; while (top > 60 && (seen += hist[top]) < gw * gh * .1) top--; const floor = top * .4; // une grande zone noire (logo) reste noire
+            const sm = new Uint8ClampedArray(gw * gh * 4); for (let y = 0; y < gh; y++) for (let z = 0; z < gw; z++) { let b = -1, bi = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const X = z + i, Y = y + j; if (X < 0 || Y < 0 || X >= gw || Y >= gh) continue; const p = (Y * gw + X) * 3, s = g[p] + g[p + 1] + g[p + 2]; if (s > b) { b = s; bi = p; } } for (let k = 0; k < 3; k++) sm[(y * gw + z) * 4 + k] = Math.max(floor, g[bi + k]); sm[(y * gw + z) * 4 + 3] = 255; }
+            const s = document.createElement('canvas'); s.width = gw; s.height = gh; s.getContext('2d').putImageData(new ImageData(sm, gw, gh), 0, 0); const b = document.createElement('canvas'); b.width = w; b.height = h; const z = b.getContext('2d', { willReadFrequently: true }); z.imageSmoothingQuality = 'high'; z.drawImage(s, 0, 0, gw * cell, gh * cell); const bg = z.getImageData(0, 0, w, h).data;
+            for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) d[i + k] = Math.max(0, Math.min(255, (d[i + k] / bg[i + k] - .22) / .68 * 255)); x.putImageData(im, 0, 0); return c;
+        }
+
+        function cropTicket(full, seen) { // seen : contour vu en direct, utilisé si la recherche sur la photo échoue ou part ailleurs
             const k = 480 / Math.max(full.width, full.height), s = document.createElement('canvas'); s.width = Math.round(full.width * k); s.height = Math.round(full.height * k); const x = s.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(full, 0, 0, s.width, s.height);
-            const q = findPaper(x.getImageData(0, 0, s.width, s.height).data, s.width, s.height); return q ? warpPaper(full, q.map(p => [p[0] / k, p[1] / k])) : null;
+            const q = findPaper(x.getImageData(0, 0, s.width, s.height).data, s.width, s.height); let z = q && q.map(p => [p[0] / k, p[1] / k]); const M = Math.max(full.width, full.height); if (seen && (!z || z.some((p, i) => Math.hypot(p[0] - seen[i][0], p[1] - seen[i][1]) > M * .06))) z = seen; return z ? warpPaper(full, z) : null;
         }
         const toJpeg = (c, max, q) => new Promise(ok => { const k = Math.min(1, max / Math.max(c.width, c.height)), o = document.createElement('canvas'); o.width = Math.round(c.width * k); o.height = Math.round(c.height * k); const x = o.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, o.width, o.height); o.toBlob(ok, 'image/jpeg', q); });
 
@@ -2031,21 +2118,21 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
             if (p.length && !await uiConfirm(`Attention, ce n’est pas encore passé à la banque :\n\n${p.slice(0, 8).join('\n')}${p.length > 8 ? `\net ${p.length - 8} autres` : ''}\n\nSi tu changes de mois maintenant, ces montants de ${monthEnd()} ne seront plus suivis. Il vaut mieux attendre.\n\nChanger de mois quand même ?`)) return;
             closeCurrentMonth();
         }
-        let ticketRun = 0, ticketUrl = '', shotFull = null, shotCrop = null, shotUseCrop = false;
+        let ticketRun = 0, ticketUrl = '', shotFull = null, shotCrop = null, shotClean = null, shotUseCrop = false;
         async function showShot() { // photo affichée = photo qui sera gardée
-            const run = ticketRun, b = await toJpeg(shotUseCrop ? shotCrop : shotFull, 1800, .72); if (run !== ticketRun || !b) return; if (ticketUrl) URL.revokeObjectURL(ticketUrl); ticketUrl = URL.createObjectURL(b); tk('img').src = ticketUrl;
+            const run = ticketRun, b = await toJpeg(shotUseCrop ? shotClean || shotCrop : shotFull, 1800, .72); if (run !== ticketRun || !b) return; if (ticketUrl) URL.revokeObjectURL(ticketUrl); ticketUrl = URL.createObjectURL(b); tk('img').src = ticketUrl;
             tk('frame').hidden = !shotCrop; tk('frame').textContent = shotUseCrop ? 'Mal cadré ? Garder la photo entière' : 'Recadrer le ticket';
         }
         const tk = id => document.getElementById('tk-' + id);
-        function closeTicket() { ticketRun++; document.getElementById('ticket').hidden = true; tk('img').removeAttribute('src'); if (ticketUrl) URL.revokeObjectURL(ticketUrl); ticketUrl = ''; tk('file').value = ''; shotFull = shotCrop = null; }
-        async function readTicket(file) {
+        function closeTicket() { ticketRun++; document.getElementById('ticket').hidden = true; tk('img').removeAttribute('src'); if (ticketUrl) URL.revokeObjectURL(ticketUrl); ticketUrl = ''; tk('file').value = ''; shotFull = shotCrop = shotClean = null; }
+        async function readTicket(file, seen) {
             if (!file) return;
             const run = ++ticketRun; let worker = null, timer; const live = () => run === ticketRun;
             document.getElementById('ticket').hidden = false; tk('wait').hidden = false; tk('form').hidden = true; tk('img').hidden = false; tk('frame').hidden = true; tk('title').textContent = 'Lecture du ticket'; tk('state').textContent = 'Préparation de la photo…'; tk('bar').style.width = '4%';
             let info = null, why = '';
             try {
-                shotFull = shotCrop = null; const full = await loadPhoto(file); if (!live()) return; shotFull = full;
-                tk('state').textContent = 'Recadrage du ticket…'; await new Promise(r => setTimeout(r, 30)); try { shotCrop = cropTicket(full); } catch (e) { console.warn('cadrage', e); } shotUseCrop = !!shotCrop;
+                shotFull = shotCrop = shotClean = null; const full = file instanceof HTMLCanvasElement ? file : await loadPhoto(file); if (!live()) return; shotFull = full;
+                tk('state').textContent = 'Recadrage du ticket…'; await new Promise(r => setTimeout(r, 30)); try { shotCrop = cropTicket(full, seen); if (shotCrop) shotClean = cleanScan(shotCrop); } catch (e) { console.warn('cadrage', e); } shotUseCrop = !!shotCrop;
                 await showShot(); if (!live()) return; const canvas = await ticketCanvas(shotCrop || full);
                 if (typeof Tesseract === 'undefined') await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'ocr/tesseract.min.js'; s.onload = ok; s.onerror = () => { s.remove(); ko(new Error('moteur')); }; document.head.append(s); });
                 tk('state').textContent = 'Lecture du ticket…'; const base = new URL('ocr/', location.href).href;
@@ -2100,7 +2187,7 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
         document.addEventListener('input', e => { if (e.target.id === 'label-input') showShops('label'); if (e.target.id === 'tk-label') showShops('tk'); });
         document.addEventListener('change', e => { if (e.target.id === 'tk-cat') showShops('tk', shopAll.tk); });
         function openManual() {
-            ticketRun++; shotFull = shotCrop = null; document.getElementById('ticket').hidden = false; document.getElementById('ticket').scrollTop = 0;
+            ticketRun++; shotFull = shotCrop = shotClean = null; document.getElementById('ticket').hidden = false; document.getElementById('ticket').scrollTop = 0;
             showTicket({ amount: null, sure: true, date: todayLocalISODate(), label: '', kind: '', others: [] }, '', true);
         }
         async function saveTicket() {
@@ -2110,7 +2197,7 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
             if (transactions.some(t => t.amount === amount && localDateOf(t.date) === date) && !await uiConfirm(`Une dépense de ${formatMoneyFr(amount)} existe déjà à cette date.\n\nEnregistrer quand même ?`)) return;
             if (date.slice(0, 7) !== budgetMonthKey && !await uiConfirm('La date de cette dépense n’est pas dans le mois ouvert. La dépense sera comptée dans le mois ouvert.\n\nContinuer ?')) return;
             const id = 'tx_' + Date.now(); let photo = '';
-            if (shotFull && tk('keep').checked) { try { const b = await toJpeg(shotUseCrop ? shotCrop : shotFull, 1800, .72); await photos.put({ id, date, label, amount, at: Date.now(), data: await b.arrayBuffer() }); photoIds.add(id); photo = '\nPhoto du ticket gardée.'; } catch (e) { console.warn('photo', e); photo = '\nAttention : la photo n’a pas pu être gardée.'; } }
+            if (shotFull && tk('keep').checked) { try { const b = await toJpeg(shotUseCrop ? shotClean || shotCrop : shotFull, 1800, .72); await photos.put({ id, date, label, amount, at: Date.now(), data: await b.arrayBuffer() }); photoIds.add(id); photo = '\nPhoto du ticket gardée.'; } catch (e) { console.warn('photo', e); photo = '\nAttention : la photo n’a pas pu être gardée.'; } }
             transactions.push({ id, categoryId, amount, label, checked: tk('checked').checked, subCategory: '', date: operationDateToISO(date) });
             saveData(); closeTicket(); uiAlert(`Dépense enregistrée : ${label ? label + ', ' : ''}${formatMoneyFr(amount)}.${photo}`);
         }
@@ -2174,7 +2261,7 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
             out.push(mk('section', { class: 's-hero' + (t.left < 0 ? ' bad' : '') },
                 mk('p', {}, t.left < 0 ? 'Il te manque' : 'Il te reste'), mk('strong', {}, formatMoneyFr(Math.abs(t.left))), mk('p', {}, `${t.left < 0 ? 'pour finir' : 'jusqu’à la fin de'} ${monthEnd()}`.replace(/de ([aeiouâéè])/i, 'd’$1')),
                 t.left > 0 && days > 1 && mk('small', {}, `Environ ${formatMoneyFr(Math.floor(t.left / days))} par jour pendant ${days} jours`)));
-            out.push(mk('div', { class: 's-two' }, btn('✍️ Ajouter une dépense', openManual, 's-main'), btn('📷 Photo du ticket', () => tk('file').click(), 's-main')));
+            out.push(mk('div', { class: 's-two' }, btn('✍️ Ajouter une dépense', openManual, 's-main'), btn('📷 Photo du ticket', () => openScan(), 's-main')));
             const calc = mk('details', { class: 's-card' }, mk('summary', {}, 'Comment c’est calculé ?'),
                 line('Sur ton compte aujourd’hui', formatMoneyFr(t.bank)), t.toCome > 0 && line('+ Argent à recevoir', formatMoneyFr(t.toCome)), t.toPay > 0 && line('− Ce qui doit encore être débité', formatMoneyFr(t.toPay)), line('= Il te reste', formatMoneyFr(t.left), 'total'),
                 t.end !== t.left && mk('p', {}, `Si tu dépenses tout ce que tu as prévu dans tes budgets, il te restera ${formatMoneyFr(t.end)} à la fin du mois.`));
@@ -2189,7 +2276,7 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
         function simpleSpend() {
             const list = [...transactions].sort((a, b) => String(b.date).localeCompare(String(a.date))), total = roundMoney(transactions.reduce((s, t) => s + t.amount, 0));
             const shown = budgets.filter(b => b.id !== 'epargne' && (b.allocated || getSpentForCategory(b.id)));
-            return [mk('div', { class: 's-two' }, btn('✍️ Ajouter une dépense', openManual, 's-main'), btn('📷 Photo du ticket', () => tk('file').click(), 's-main')),
+            return [mk('div', { class: 's-two' }, btn('✍️ Ajouter une dépense', openManual, 's-main'), btn('📷 Photo du ticket', () => openScan(), 's-main')),
                 card('Mes budgets', shown.length ? null : mk('p', {}, 'Fixe un maximum à dépenser par mois dans « Mon mois ».'), shown.map(b => { const s = roundMoney(getSpentForCategory(b.id)), r = roundMoney(b.allocated - s); return mk('div', { class: 's-bud' }, line(`${b.icon || ''} ${b.name}`, b.allocated ? (r >= 0 ? `reste ${formatMoneyFr(r)}` : `dépassé de ${formatMoneyFr(-r)}`) : `dépensé ${formatMoneyFr(s)}`, r < 0 && b.allocated ? 'bad' : ''), b.allocated ? mk('div', { class: 's-bar' }, mk('i', { class: r < 0 ? 'bad' : '', style: `width:${Math.min(100, s / b.allocated * 100)}%` })) : null); })),
                 card(`Dépenses de ${monthEnd()}`.replace(/de ([aeiouâéè])/i, 'd’$1'), line('Total', formatMoneyFr(total), 'total'), list.length ? mk('p', {}, 'Touche une dépense pour la corriger ou la supprimer.') : mk('p', {}, 'Aucune dépense pour l’instant.'),
                     list.map(t => { const b = budgets.find(b => b.id === t.categoryId); return mk('button', { type: 'button', class: 's-op s-tap', onclick: () => editSpend(t.id) }, mk('i', {}, b?.icon || '🛒'), mk('div', {}, mk('b', {}, t.label || (b ? b.name : 'Dépense')), mk('small', {}, `${formatShortDate(t.date)} · ${t.checked ? 'passé à la banque' : 'pas encore passé'}`)), mk('b', {}, formatMoneyFr(t.amount))); }))];
@@ -2207,7 +2294,7 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
                 card('Changer de mois', mk('p', {}, `Mois en cours : ${budgetMonthLabel()}. À faire quand tout est passé à la banque. L’argent qui reste est gardé pour le mois suivant.`), btn('Commencer le mois suivant', () => askCloseMonth()), historyData.length ? btn('Revenir au mois d’avant', () => undoLastClosure()) : null),
                 card('Affichage', mk('p', {}, 'L’affichage complet montre tous les onglets : pointage, analyses, épargne, projets, prêts. Tes données restent les mêmes et tu peux revenir ici quand tu veux.'), btn('Passer à l’affichage complet', () => setMode(false))),
                 card('Les mots de l’affichage complet', line('Pointer', 'cocher ce qui est passé à la banque'), line('Rapprochement', 'comparer avec sa banque'), line('Clôturer', 'finir le mois'), line('Prévisionnel', 'ce qui restera en fin de mois')),
-                card('Version 6 du 30/12/2026', mk('p', {}, 'Nouveau : catégorie Restaurant, choisie toute seule pour un ticket de restaurant. Depuis la V5 : courses et carburant sont distingués, même dans le même magasin.'))];
+                card('Version 7 du 30/12/2026', mk('p', {}, 'Nouveau : contour du ticket en direct, la photo part toute seule. La photo gardée est nettoyée comme avec un scanner. Depuis la V6 : catégorie Restaurant.'))];
         }
         function renderSimple() {
             if (!isSimple()) return;
