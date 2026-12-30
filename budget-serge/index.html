@@ -468,7 +468,7 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
         <div class="flex items-center gap-2">
             <div>
                 <p class="text-xs text-gray-500 font-medium">Bonjour 👋</p>
-                <h1 class="text-2xl font-bold text-slate-800">Budget Serge <small id="v-num">V5</small></h1>
+                <h1 class="text-2xl font-bold text-slate-800">Budget Serge <small id="v-num">V6</small></h1>
                 <p id="app-version-label" class="text-xs font-medium mt-0.5">V79 – Budget<br>26/12/2026 – 07h48</p>
             </div>
             <button id="global-alert-badge" onclick="switchTab('historique')" class="hidden items-center justify-center w-8 h-8 rounded-full text-lg animate-pulse" title="Voir les alertes">⚠️</button>
@@ -1855,9 +1855,9 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
             ['carrefour','Carrefour','course'],['leclerc','E.Leclerc','course'],['intermarch','Intermarché','course'],['super u','Super U','course'],['hyper u','Hyper U','course'],['u express','U Express','course'],['auchan','Auchan','course'],['lidl','Lidl','course'],['aldi','Aldi','course'],['casino','Casino','course'],['monoprix','Monoprix','course'],['franprix','Franprix','course'],['grand frais','Grand Frais','course'],['picard','Picard','course'],['biocoop','Biocoop','course'],['boulangerie','Boulangerie','course'],['netto','Netto','course'],['spar','Spar','course'],['boucherie','Boucherie','course'],
             ['totalenergies','TotalEnergies','essence'],['total access','Total Access','essence'],['esso','Esso','essence'],['shell','Shell','essence'],['avia','Avia','essence'],['station service','Station-service','essence'],
             ['leroy merlin','Leroy Merlin','travaux'],['castorama','Castorama','travaux'],['brico','Bricolage','travaux'],['mr.bricolage','Mr.Bricolage','travaux'],['gamm vert','Gamm Vert','travaux'],['weldom','Weldom','travaux'],['point p','Point P','travaux'],
-            ['coiff','Coiffeur','coiffeur'],['pharmacie','Pharmacie',''],['decathlon','Decathlon',''],['action','Action',''],['darty','Darty',''],['fnac','Fnac',''],['boulanger','Boulanger',''],['ikea','Ikea',''],['mcdonald','McDonald’s',''],['burger king','Burger King',''],['restaurant','Restaurant',''],['gifi','Gifi',''],['intersport','Intersport',''],['amazon','Amazon',''],['la poste','La Poste',''],['tabac','Tabac','']
+            ['coiff','Coiffeur','coiffeur'],['pharmacie','Pharmacie',''],['decathlon','Decathlon',''],['action','Action',''],['darty','Darty',''],['fnac','Fnac',''],['boulanger','Boulanger',''],['ikea','Ikea',''],['mcdonald','McDonald’s','restaurant'],['mcdonalds','McDonald’s','restaurant'],['burger king','Burger King','restaurant'],['kfc','KFC','restaurant'],['flunch','Flunch','restaurant'],['buffalo grill','Buffalo Grill','restaurant'],['restaurant','Restaurant','restaurant'],['pizzeria','Pizzeria','restaurant'],['gifi','Gifi',''],['intersport','Intersport',''],['amazon','Amazon',''],['la poste','La Poste',''],['tabac','Tabac','']
         ];
-        const TICKET_KINDS = { course: /cours|aliment|supermarch/, essence: /essence|carbur|gasoil|gazole/, travaux: /travaux|brico|maison/, coiffeur: /coiff|beaut/ };
+        const TICKET_KINDS = { course: /cours|aliment|supermarch/, essence: /essence|carbur|gasoil|gazole/, travaux: /travaux|brico|maison/, coiffeur: /coiff|beaut/, restaurant: /restau|resto/ };
         const ticketPlain = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
         const ticketWord = (t, w) => new RegExp('(^|[^a-z])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (['brico', 'coiff', 'intermarch'].includes(w) ? '' : '([^a-z]|$)')).test(t);
 
@@ -1891,8 +1891,11 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
             }
             // Magasin : enseigne connue, sinon première ligne lisible
             const head = plain.slice(0, 8).filter(l => !/titre|ticket/.test(l)).join('\n'), whole = plain.join('\n');
-            const shop = TICKET_SHOPS.find(s => ticketWord(head, s[0])) || TICKET_SHOPS.find(s => s[0].length > 5 && s[0] !== 'restaurant' && ticketWord(whole, s[0]));
-            let label = shop ? shop[1] : '';
+            const shop = TICKET_SHOPS.find(s => ticketWord(head, s[0])) || TICKET_SHOPS.find(s => s[0].length > 5 && !['restaurant', 'pizzeria'].includes(s[0]) && ticketWord(whole, s[0]));
+            // Restaurant : le mot en haut du ticket, ou une table / des couverts quand l'enseigne est inconnue
+            const eatName = plain.slice(0, 4).findIndex(l => /\b(restaurant|brasserie|pizzeria|creperie|cafeteria|bistrot?|trattoria|kebab)\b/.test(l) && !/titre|ticket|carte|cheque/.test(l)), eat = eatName >= 0 || (!shop && /\bcouverts? ?[:x]? ?\d|\b\d{1,2} ?couverts?\b|\btable ?(?:n[o°.]?)? ?:? ?\d/.test(whole));
+            let label = shop && !(eatName >= 0 && ['course', 'restaurant'].includes(shop[2])) ? shop[1] : '';
+            if (!label && eatName >= 0) label = lines[eatName].replace(/[^\p{L}\d '&.-]/gu, '').trim().slice(0, 30);
             if (!label) { const l = lines.slice(0, 6).find(x => (x.match(/\p{L}/gu) || []).length >= 4 && (x.match(/\p{L}/gu) || []).length / x.length > .6 && !/ticket|bienvenue|merci|facture|siret|\brue\b|avenue|t[ée]l/i.test(x)); if (l) label = l.replace(/[^\p{L}\d '&.-]/gu, '').trim().slice(0, 30); }
             const others = all.filter(v => v !== amount && score[v] >= 0).slice(0, 4);
             // Carburant : on ignore les publicités, puis il faut un nom de carburant avec une pompe, un vrai volume (4 L et plus) ou un prix au litre.
@@ -1901,14 +1904,14 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
             const litres = [...useful.matchAll(/(\d{1,3}[.,] ?\d{2}) ?l(?:itres?)?\b|(?:volume|litres?|quantite|qte)\D{0,6}(\d{1,3}[.,] ?\d{2})/g)].map(m => num(m[1] || m[2])).filter(v => v >= 4), rates = [...useful.matchAll(/(?<![\d.,])([0-3][.,]\d{3})(?!\d| ?kg)/g)].map(m => num(m[1])).filter(v => v > .5);
             const fuelName = /\bsp ?-?9[58]\b|sans plomb|gazole|gasoil|gas-oil|\bdiesel\b|super ?ethanol|\be ?-?85\b/, named = fuelName.test(useful), pump = /\bpompe\b|\bpiste\b|\bpistolet\b/.test(useful);
             const proof = amount && litres.some(l => rates.some(r => Math.abs(l * r - amount) <= Math.max(.06, amount * .015))), fuel = !!(proof || (named && (pump || litres.length || rates.length)) || (pump && litres.length && rates.length));
-            const doubt = !fuel && (pump || litres.length > 0 || fuelName.test(whole)); // indices contradictoires : on demande de vérifier
-            return { amount, sure, date, label, kind: fuel ? 'essence' : shop ? shop[2] : '', fuel, doubt, others };
+            const doubt = !fuel && (pump || litres.length > 0 || fuelName.test(whole) || (eat && shop && shop[2] !== 'restaurant')); // indices contradictoires : on demande de vérifier
+            return { amount, sure, date, label, kind: fuel ? 'essence' : eat ? 'restaurant' : shop ? shop[2] : '', fuel, doubt, others };
         }
         // Un même magasin peut vendre des courses et du carburant : c'est le contenu du ticket qui tranche, pas seulement l'enseigne
         function ticketCategory(label, kind, fuel) {
             const p = ticketPlain(label), gas = b => TICKET_KINDS.essence.test(ticketPlain(b.name)), re = TICKET_KINDS[kind], usual = re && budgets.find(b => re.test(ticketPlain(b.name)));
             const past = !label ? [] : [...historyData.flatMap(m => (m.operations?.transactions || []).filter(t => ticketPlain(t.label || '') === p).map(t => budgets.find(b => b.name === t.cat))), ...transactions.filter(t => ticketPlain(t.label || '') === p).map(t => budgets.find(b => b.id === t.categoryId))].filter(b => b && b.id !== 'cat_report').reverse();
-            const fits = past.filter(b => fuel ? gas(b) : fuel === false && kind !== 'essence' ? !gas(b) : true);
+            const fits = past.filter(b => fuel ? gas(b) : kind === 'restaurant' && usual ? !gas(b) && !TICKET_KINDS.course.test(ticketPlain(b.name)) : fuel === false && kind !== 'essence' ? !gas(b) : true);
             if (fuel === undefined && kind === 'course') { const food = past.find(b => !gas(b)); if (food) return food.id; } // choix du magasin à la main
             return fits[0]?.id || usual?.id || '';
         }
@@ -2204,7 +2207,7 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
                 card('Changer de mois', mk('p', {}, `Mois en cours : ${budgetMonthLabel()}. À faire quand tout est passé à la banque. L’argent qui reste est gardé pour le mois suivant.`), btn('Commencer le mois suivant', () => askCloseMonth()), historyData.length ? btn('Revenir au mois d’avant', () => undoLastClosure()) : null),
                 card('Affichage', mk('p', {}, 'L’affichage complet montre tous les onglets : pointage, analyses, épargne, projets, prêts. Tes données restent les mêmes et tu peux revenir ici quand tu veux.'), btn('Passer à l’affichage complet', () => setMode(false))),
                 card('Les mots de l’affichage complet', line('Pointer', 'cocher ce qui est passé à la banque'), line('Rapprochement', 'comparer avec sa banque'), line('Clôturer', 'finir le mois'), line('Prévisionnel', 'ce qui restera en fin de mois')),
-                card('Version 5 du 30/12/2026', mk('p', {}, 'Nouveau : courses et carburant sont distingués, même dans le même magasin. Depuis la V4 : ticket recadré tout seul, photo gardée avec la dépense, avertissement si un salaire ou une charge n’est pas passé quand tu changes de mois.'))];
+                card('Version 6 du 30/12/2026', mk('p', {}, 'Nouveau : catégorie Restaurant, choisie toute seule pour un ticket de restaurant. Depuis la V5 : courses et carburant sont distingués, même dans le même magasin.'))];
         }
         function renderSimple() {
             if (!isSimple()) return;
@@ -2269,6 +2272,7 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
         let defaultBudgets = [
             { id: 'course', name: 'COURSE', allocated: 0, icon: '🛒', color: '#6366f1' },
             { id: 'essence', name: 'ESSENCE', allocated: 0, icon: '⛽', color: '#10b981' },
+            { id: 'restaurant', name: 'RESTAURANT', allocated: 0, icon: '🍽️', color: '#0ea5e9' },
             { id: 'coiffeur', name: 'COIFFEUR', allocated: 0, icon: '✂️', color: '#ec4899' },
             { id: 'argent_poche', name: 'ARGENT DE POCHE', allocated: 0, icon: '👛', color: '#8b5cf6' },
             { id: 'travaux', name: 'TRAVAUX', allocated: 0, icon: '🛠️', color: '#f97316' },
@@ -3075,6 +3079,13 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
             return roundMoney(computeFinalProjectedBalance() - buffer);
         }
 
+        // Catégorie Restaurant (V6) : ajoutée une seule fois aux données plus anciennes ; si on la supprime ensuite, elle ne revient pas
+        function withRestaurant(items, done) {
+            if (done || items.some(b => b.id === 'restaurant' || TICKET_KINDS.restaurant.test(ticketPlain(b.name)))) return items;
+            const at = items.findIndex(b => b.id === 'essence') + 1 || items.length;
+            return [...items.slice(0, at), { ...defaultBudgets.find(b => b.id === 'restaurant') }, ...items.slice(at)];
+        }
+
         function loadData() {
             let savedData;
             try { savedData = store.getItem(V58_DATA_KEY); } catch(e) { v58StorageError(e); renderAll(); return; }
@@ -3083,7 +3094,7 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
                 try {
                     const data = JSON.parse(savedData);
                     initialBankBalance = roundMoney(data.initialBankBalance || 0);
-                    budgets = data.items || defaultBudgets;
+                    budgets = withRestaurant(data.items || defaultBudgets, data.restaurantAdded);
                     fixedCategories = data.fixedCategories || defaultFixedCategories;
                     incomeList = data.incomeList || defaultIncomes;
                     installments = data.installments || [];
@@ -3129,7 +3140,7 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
             checkReportCategoryCleanup();
             const dataToSave = {
                 initialBankBalance: initialBankBalance,
-                items: budgets,
+                items: budgets, restaurantAdded: true,
                 fixedCategories: fixedCategories,
                 incomeList: incomeList,
                 installments: installments,
@@ -3309,7 +3320,7 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
             return {
                 appVersion: APP_VERSION,
                 initialBankBalance: initialBankBalance,
-                items: budgets,
+                items: budgets, restaurantAdded: true,
                 fixedCategories: fixedCategories,
                 incomeList: incomeList,
                 installments: installments,
@@ -3583,7 +3594,7 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
         function applyV58Backup(d) {
             // Les anciens JSON restent compatibles ; leur contenu est repris sans modifier les règles du budget.
             const copy=JSON.parse(JSON.stringify(d));
-            initialBankBalance=roundMoney(copy.initialBankBalance||0); budgets=copy.items;
+            initialBankBalance=roundMoney(copy.initialBankBalance||0); budgets=withRestaurant(copy.items,copy.restaurantAdded);
             fixedCategories=copy.fixedCategories;incomeList=copy.incomeList||JSON.parse(JSON.stringify(defaultIncomes));
             installments=copy.installments||[];passCard=normalizePassCard(copy.passCard);loans=normalizeLoans(copy.loans);
             transactions=copy.transactions||[];historyData=copy.historyData||[];lastExportDate=copy.lastExportDate||null;
