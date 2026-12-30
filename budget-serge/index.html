@@ -410,6 +410,7 @@ html body #simple .s-ok { grid-column: 2 / -1; background: #DCF3E3; color: #1453
 #mode-ask { display: grid; place-items: center; padding: 24px; } #mode-ask > div { max-width: 420px; display: grid; gap: 16px; }
 #toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 140; width: calc(100% - 32px); max-width: 440px; background: #06222E; color: #fff; border-radius: 16px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; } #toast button { color: #FFC39A; font-weight: 800; padding: 0 8px; }
 .ui-ask form > button { width: 100%; }
+#v-num { font-size: 14px; font-weight: 700; background: #ffffff40; border-radius: 99px; padding: 2px 8px; vertical-align: middle; }
 </style>
 </head>
 <body class="p-4 max-w-md mx-auto min-h-screen pb-12">
@@ -456,7 +457,7 @@ html body #simple .s-ok { grid-column: 2 / -1; background: #DCF3E3; color: #1453
         <div class="flex items-center gap-2">
             <div>
                 <p class="text-xs text-gray-500 font-medium">Bonjour 👋</p>
-                <h1 class="text-2xl font-bold text-slate-800">Budget Serge</h1>
+                <h1 class="text-2xl font-bold text-slate-800">Budget Serge <small id="v-num">V3</small></h1>
                 <p id="app-version-label" class="text-xs font-medium mt-0.5">V79 – Budget<br>26/12/2026 – 07h48</p>
             </div>
             <button id="global-alert-badge" onclick="switchTab('historique')" class="hidden items-center justify-center w-8 h-8 rounded-full text-lg animate-pulse" title="Voir les alertes">⚠️</button>
@@ -2073,7 +2074,8 @@ html body #simple .s-ok { grid-column: 2 / -1; background: #DCF3E3; color: #1453
             return [card('Protéger mes comptes', mk('p', {}, 'Fais une copie une fois par mois, dans Fichiers ou dans Drive.'), btn('Faire une copie', () => saveToGoogleDrive(), 's-main'), btn('Reprendre une copie', () => document.getElementById('import-file-input').click()), btn('Voir mes comptes dans Excel', () => exportExcel())),
                 card('Changer de mois', mk('p', {}, `Mois en cours : ${budgetMonthLabel()}. À faire quand tout est passé à la banque. L’argent qui reste est gardé pour le mois suivant.`), btn('Commencer le mois suivant', () => closeCurrentMonth()), historyData.length ? btn('Revenir au mois d’avant', () => undoLastClosure()) : null),
                 card('Affichage', mk('p', {}, 'L’affichage complet montre tous les onglets : pointage, analyses, épargne, projets, prêts. Tes données restent les mêmes et tu peux revenir ici quand tu veux.'), btn('Passer à l’affichage complet', () => setMode(false))),
-                card('Les mots de l’affichage complet', line('Pointer', 'cocher ce qui est passé à la banque'), line('Rapprochement', 'comparer avec sa banque'), line('Clôturer', 'finir le mois'), line('Prévisionnel', 'ce qui restera en fin de mois'))];
+                card('Les mots de l’affichage complet', line('Pointer', 'cocher ce qui est passé à la banque'), line('Rapprochement', 'comparer avec sa banque'), line('Clôturer', 'finir le mois'), line('Prévisionnel', 'ce qui restera en fin de mois')),
+                card('Version 3 du 30/12/2026', mk('p', {}, 'Nouveau : affichage simple, guide en 4 questions, bouton « Je suis à découvert ». Le numéro de version est aussi écrit en haut de l’écran.'))];
         }
         function renderSimple() {
             if (!isSimple()) return;
