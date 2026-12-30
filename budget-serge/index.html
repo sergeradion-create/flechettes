@@ -411,12 +411,21 @@ html body #simple .s-ok { grid-column: 2 / -1; background: #DCF3E3; color: #1453
 #toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 140; width: calc(100% - 32px); max-width: 440px; background: #06222E; color: #fff; border-radius: 16px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; } #toast button { color: #FFC39A; font-weight: 800; padding: 0 8px; }
 .ui-ask form > button { width: 100%; }
 #v-num { font-size: 14px; font-weight: 700; background: #ffffff40; border-radius: 99px; padding: 2px 8px; vertical-align: middle; }
+#ticket, #photos { overflow-x: hidden; } #tk-form label { grid-template-columns: minmax(0, 1fr); }
+/* iPhone : les cases date gardent leur largeur d'origine si on ne retire pas leur apparence */
+html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; } input::-webkit-date-and-time-value { text-align: left; min-height: 1.4em; }
+#tk-img { height: 38dvh; } #ticket #tk-frame { background: none; text-decoration: underline; min-height: 40px !important; }
+#tk-open .wide { grid-column: 1 / -1; min-height: 48px !important; background: #E8ECF1; color: #0F172A; }
+#photos { position: fixed; inset: 0; z-index: 155; background: #fff; color: #0F172A; overflow-y: auto; font-size: 16px; line-height: 1.4; padding: calc(16px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom)); } #photos[hidden] { display: none; }
+#photos h2 { font-size: 21px; font-weight: 800; } html body #photos button { min-height: 46px; border-radius: 14px; background: #E8ECF1; color: #0F172A; font-weight: 700; padding: 8px 14px; } html body #photos button.s-main { background: #C54B00; color: #fff; }
+.ph-big { width: 100%; border: 1px solid #CBD5E1; border-radius: 12px; } .ph-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } html body #photos .ph-grid button { display: grid; gap: 4px; padding: 6px; font-size: 14px; align-content: start; } .ph-grid img { width: 100%; height: 120px; object-fit: cover; object-position: top; border-radius: 9px; } .ph-grid small { font-weight: 400; overflow-wrap: anywhere; }
 </style>
 </head>
 <body class="p-4 max-w-md mx-auto min-h-screen pb-12">
     <input type="file" id="tk-file" accept="image/*" hidden onchange="readTicket(this.files[0])">
     <div id="ticket" hidden role="dialog" aria-modal="true" aria-label="Lecture du ticket"><div class="tk-box"><h2 id="tk-title"></h2>
         <img id="tk-img" alt="Photo du ticket">
+        <button type="button" id="tk-frame" hidden onclick="shotUseCrop=!shotUseCrop;showShot()"></button>
         <div id="tk-wait"><p id="tk-state" role="status"></p><div class="tk-track"><i id="tk-bar"></i></div><button type="button" onclick="closeTicket()">Annuler</button></div>
         <div id="tk-form" hidden>
             <p id="tk-note" role="status"></p>
@@ -426,10 +435,12 @@ html body #simple .s-ok { grid-column: 2 / -1; background: #DCF3E3; color: #1453
             <label>Date<input type="date" id="tk-date"></label>
             <label>Catégorie<select id="tk-cat"></select></label>
             <label class="tk-line"><input type="checkbox" id="tk-checked"> Déjà débité sur le compte</label>
+            <label class="tk-line" id="tk-keep-line"><input type="checkbox" id="tk-keep"> Garder la photo du ticket</label>
             <button type="button" class="tk-ok" onclick="saveTicket()">Enregistrer la dépense</button>
             <div class="tk-two"><button type="button" id="tk-again" onclick="tk('file').value='';tk('file').click()">Reprendre</button><button type="button" onclick="closeTicket()">Annuler</button></div>
         </div>
     </div></div>
+    <div id="photos" hidden role="dialog" aria-modal="true" aria-label="Mes tickets"></div>
     <div id="wiz" hidden role="dialog" aria-modal="true" aria-label="Guide de réglage"></div>
     <div id="mode-ask" hidden role="dialog" aria-modal="true"><div>
         <h1>Nouveau : un affichage plus simple</h1>
@@ -457,7 +468,7 @@ html body #simple .s-ok { grid-column: 2 / -1; background: #DCF3E3; color: #1453
         <div class="flex items-center gap-2">
             <div>
                 <p class="text-xs text-gray-500 font-medium">Bonjour 👋</p>
-                <h1 class="text-2xl font-bold text-slate-800">Budget Serge <small id="v-num">V3</small></h1>
+                <h1 class="text-2xl font-bold text-slate-800">Budget Serge <small id="v-num">V4</small></h1>
                 <p id="app-version-label" class="text-xs font-medium mt-0.5">V79 – Budget<br>26/12/2026 – 07h48</p>
             </div>
             <button id="global-alert-badge" onclick="switchTab('historique')" class="hidden items-center justify-center w-8 h-8 rounded-full text-lg animate-pulse" title="Voir les alertes">⚠️</button>
@@ -716,6 +727,7 @@ html body #simple .s-ok { grid-column: 2 / -1; background: #DCF3E3; color: #1453
         <div id="tk-open">
             <button type="button" onclick="openManual()">✍️ Saisir à la main</button>
             <button type="button" onclick="tk('file').click()">📷 Photo du ticket</button>
+            <button type="button" class="wide" onclick="openPhotos()">🧾 Mes tickets</button>
         </div>
         <div id="variables-unpaid-box" class="rounded-3xl p-4 border-2 bg-amber-50 border-amber-200 text-amber-900 shadow-sm">
             <div class="flex justify-between items-center">
@@ -832,7 +844,7 @@ html body #simple .s-ok { grid-column: 2 / -1; background: #DCF3E3; color: #1453
                     <h3 class="font-bold text-slate-800 text-base">Historique de l'Épargne</h3>
                     <p class="text-xs text-gray-400">Évolutions mensuelles & épargne cumulée</p>
                 </div>
-                <button onclick="closeCurrentMonth()" class="text-xs bg-emerald-600 text-white px-3 py-1.5 rounded-full font-bold hover:bg-emerald-700 shadow-sm">
+                <button onclick="askCloseMonth()" class="text-xs bg-emerald-600 text-white px-3 py-1.5 rounded-full font-bold hover:bg-emerald-700 shadow-sm">
                     📌 Clôturer le mois
                 </button>
             </div>
@@ -1867,7 +1879,7 @@ html body #simple .s-ok { grid-column: 2 / -1; background: #DCF3E3; color: #1453
             });
             const all = Object.keys(score).map(Number), rank = v => score[v] * 10 + Math.min(3, seen[v] || 1) * 3;
             all.sort((a, b) => rank(b) - rank(a) || b - a);
-            const best = all[0] ?? null, strong = all.filter(v => score[v] >= 6), sure = best !== null && score[best] >= 6 && (score[best] >= 10 || strong.length === 1);
+            const best = all[0] ?? null, strong = all.filter(v => score[v] >= 6), sure = best !== null && score[best] >= 6 && strong.length === 1 && !all.some(v => v > best && score[v] >= 0 && score[v] !== 2 && score[v] !== 1);
             const amount = best === null ? null : sure ? best : (score[best] >= 6 ? best : Math.max(...all.filter(v => score[v] >= 0), 0)) || null;
             // Date : jj/mm/aa, jj-mm-aaaa, jj.mm.aa ; jamais dans le futur, ni plus vieille qu'un an
             const today = todayLocalISODate(); let date = null;
@@ -1896,32 +1908,137 @@ html body #simple .s-ok { grid-column: 2 / -1; background: #DCF3E3; color: #1453
             return b ? b.id : '';
         }
         // Photo -> image grise à éclairage égalisé, plus facile à lire
-        async function ticketCanvas(file) {
-            const url = URL.createObjectURL(file), img = new Image();
-            try { await new Promise((ok, ko) => { img.onload = ok; img.onerror = () => ko(new Error('image')); img.src = url; }); } catch (e) { URL.revokeObjectURL(url); throw e; }
-            const W = img.naturalWidth, H = img.naturalHeight, k = Math.min(2, 1500 / Math.min(W, H), 3200 / Math.max(W, H)), w = Math.round(W * k), h = Math.round(H * k);
+        async function ticketCanvas(img) {
+            const W = img.width, H = img.height, k = Math.min(2, 1500 / Math.min(W, H), 3200 / Math.max(W, H)), w = Math.round(W * k), h = Math.round(H * k);
             const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
             const s = document.createElement('canvas'), sw = s.width = Math.max(8, Math.round(w / 40)), sh = s.height = Math.max(8, Math.round(h / 40)), y = s.getContext('2d', { willReadFrequently: true });
-            y.drawImage(img, 0, 0, sw, sh); const a = y.getImageData(0, 0, sw, sh), g = new Float32Array(sw * sh), m = new Float32Array(sw * sh);
+            y.imageSmoothingQuality = 'high'; y.drawImage(img, 0, 0, sw, sh); const a = y.getImageData(0, 0, sw, sh), g = new Float32Array(sw * sh), m = new Float32Array(sw * sh);
             for (let i = 0; i < g.length; i++) g[i] = .3 * a.data[i * 4] + .59 * a.data[i * 4 + 1] + .11 * a.data[i * 4 + 2];
             for (let j = 0; j < sh; j++) for (let i = 0; i < sw; i++) { let v = 0; for (let q = -1; q <= 1; q++) for (let r = -1; r <= 1; r++) { const X = i + r, Y = j + q; if (X >= 0 && Y >= 0 && X < sw && Y < sh) v = Math.max(v, g[Y * sw + X]); } m[j * sw + i] = v; }
             for (let i = 0; i < m.length; i++) { a.data[i * 4] = a.data[i * 4 + 1] = a.data[i * 4 + 2] = m[i]; a.data[i * 4 + 3] = 255; }
             y.putImageData(a, 0, 0); const bg = document.createElement('canvas'); bg.width = w; bg.height = h; const z = bg.getContext('2d', { willReadFrequently: true }); z.imageSmoothingQuality = 'high'; z.drawImage(s, 0, 0, w, h);
             const d = x.getImageData(0, 0, w, h), b = z.getImageData(0, 0, w, h).data;
             for (let i = 0; i < d.data.length; i += 4) { const v = (.3 * d.data[i] + .59 * d.data[i + 1] + .11 * d.data[i + 2]) / Math.max(40, b[i]); d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.max(0, Math.min(255, (v - .35) / .55 * 255)); }
-            x.putImageData(d, 0, 0); return { canvas: c, url };
+            x.putImageData(d, 0, 0); return c;
         }
-        let ticketRun = 0, ticketUrl = '';
+        // --- Recadrage automatique : cherche le papier clair sur le fond, puis le redresse comme un scanner ---
+        // Plusieurs seuils sont essayés ; on garde la forme la plus rectangulaire dont les 4 bords sont nets.
+        function findPaper(px, w, h) { // px : RGBA ; renvoie 4 coins (haut-gauche, haut-droit, bas-droit, bas-gauche) ou null
+            const n = w * h, lum = new Float32Array(n), chans = [new Uint8Array(n), new Uint8Array(n)];
+            for (let i = 0; i < n; i++) { const r = px[i * 4], g = px[i * 4 + 1], b = px[i * 4 + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b); chans[0][i] = mn; chans[1][i] = Math.max(0, mn - .8 * (mx - mn)); lum[i] = Math.log(12 + mn); }
+            const pass = (src, r, val) => { // dilatation (val=1) ou érosion (val=0) en deux passes
+                const a = new Uint8Array(n), o = new Uint8Array(n);
+                for (let y = 0; y < h; y++) { let last = -1e9; for (let x = 0; x < w; x++) { if (src[y * w + x] === val) last = x; a[y * w + x] = x - last <= r ? 1 : 0; } last = 1e9; for (let x = w - 1; x >= 0; x--) { if (src[y * w + x] === val) last = x; if (last - x <= r) a[y * w + x] = 1; } }
+                for (let x = 0; x < w; x++) { let last = -1e9; for (let y = 0; y < h; y++) { if (a[y * w + x]) last = y; o[y * w + x] = y - last <= r ? 1 : 0; } last = 1e9; for (let y = h - 1; y >= 0; y--) { if (a[y * w + x]) last = y; if (last - y <= r) o[y * w + x] = 1; } }
+                if (!val) for (let i = 0; i < n; i++) o[i] = 1 - o[i]; return o;
+            };
+            const st = new Int32Array(n), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), half = l => { const r = []; for (const p of l) { while (r.length > 1 && cr(r[r.length - 2], r[r.length - 1], p) <= 0) r.pop(); r.push(p); } r.pop(); return r; };
+            const area = q => Math.abs(q.reduce((s, p, i) => { const z = q[(i + 1) % q.length]; return s + p[0] * z[1] - z[0] * p[1]; }, 0)) / 2;
+            const at = (x, y) => lum[Math.max(0, Math.min(h - 1, Math.round(y))) * w + Math.max(0, Math.min(w - 1, Math.round(x)))];
+            let best = null;
+            const study = (c, lo, hi) => {
+                const pt = []; for (let y = 0; y < h; y++) if (hi[y] >= 0) pt.push([lo[y], y], [hi[y], y]); pt.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+                const hull = [...half(pt), ...half([...pt].reverse())]; if (hull.length < 4) return; const ha = area(hull), solid = c / ha; if (solid < .85) return;
+                let rect = null; for (let i = 0; i < hull.length; i++) { const p = hull[i], q = hull[(i + 1) % hull.length], a = Math.atan2(q[1] - p[1], q[0] - p[0]), co = Math.cos(a), s = Math.sin(a); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of hull) { const u = x * co + y * s, z = -x * s + y * co; x0 = Math.min(x0, u); x1 = Math.max(x1, u); y0 = Math.min(y0, z); y1 = Math.max(y1, z); } const A = (x1 - x0) * (y1 - y0); if (!rect || A < rect.A) rect = { A, box: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([u, z]) => [u * co - z * s, u * s + z * co]) }; }
+                // coins réels : le quadrilatère inscrit dans l'enveloppe qui en couvre le plus
+                let near = rect.box.map(b => hull.reduce((m, p) => Math.hypot(p[0] - b[0], p[1] - b[1]) < Math.hypot(m[0] - b[0], m[1] - b[1]) ? p : m));
+                for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) near[k] = hull.reduce((m, p) => { const t = [...near]; t[k] = p; const u = [...near]; u[k] = m; return area(t) > area(u) ? p : m; }, near[k]);
+                const cover = area(near) / ha; if (cover < .9) return; let quad = near;
+                const cx = quad.reduce((s, p) => s + p[0], 0) / 4, cy = quad.reduce((s, p) => s + p[1], 0) / 4; quad = [...quad].sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));
+                let edges = [], out = 0; for (let k = 0; k < 4; k++) { // bord net : le papier est nettement plus clair juste à l'intérieur
+                    const a = quad[k], b = quad[(k + 1) % 4], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L; let good = 0, rim = 0; const N = 40;
+                    for (let i = 0; i < N; i++) { const t = .06 + .88 * i / (N - 1), x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t; if (x < 4 || y < 4 || x > w - 5 || y > h - 5) { rim++; continue; } let inn = -9, ext = -9; for (let d = 3; d <= 6; d++) { inn = Math.max(inn, at(x + nx * d, y + ny * d)); ext = Math.max(ext, at(x - nx * (d + 1), y - ny * (d + 1))); } if (inn - ext > .16) good++; }
+                    edges.push((good + rim * .8) / N); if (rim > N * .6) out++;
+                }
+                const weak = Math.min(...edges); if (weak < .6 || out > 2) return;
+                const mean = edges.reduce((s, v) => s + v, 0) / 4, score = solid * cover * mean * weak * Math.pow(c / n, .25); if (!best || score > best.score) best = { score, quad, cx, cy };
+            };
+            for (const v of chans) {
+                const sorted = Uint8Array.from(v).sort(), cuts = new Set(); for (let q = .06; q < .97; q += .06) cuts.add(sorted[Math.floor(q * n)]); for (let t = 60; t < 230; t += 20) cuts.add(t);
+                for (const cut of cuts) {
+                    let m = new Uint8Array(n), on = 0; for (let i = 0; i < n; i++) if (v[i] > cut) { m[i] = 1; on++; } if (on < n * .05 || on > n * .97) continue;
+                    m = pass(pass(m, 3, 1), 3, 0); m = pass(pass(m, 4, 0), 4, 1); // bouche les lettres, puis coupe les reflets collés au papier
+                    const seen = new Uint8Array(n);
+                    for (let s = 0; s < n; s++) {
+                        if (!m[s] || seen[s]) continue; let k = 0, c = 0, mx = 0, my = 0; const lo = new Int32Array(h).fill(w), hi = new Int32Array(h).fill(-1); st[k++] = s; seen[s] = 1;
+                        while (k) { const p = st[--k], x = p % w, y = (p / w) | 0; c++; mx += x; my += y; if (x < lo[y]) lo[y] = x; if (x > hi[y]) hi[y] = x; if (x && m[p - 1] && !seen[p - 1]) { seen[p - 1] = 1; st[k++] = p - 1; } if (x < w - 1 && m[p + 1] && !seen[p + 1]) { seen[p + 1] = 1; st[k++] = p + 1; } if (y && m[p - w] && !seen[p - w]) { seen[p - w] = 1; st[k++] = p - w; } if (y < h - 1 && m[p + w] && !seen[p + w]) { seen[p + w] = 1; st[k++] = p + w; } }
+                        if (c > n * .06 && c < n * .95 && Math.hypot(mx / c / w - .5, my / c / h - .5) < .33) study(c, lo, hi);
+                    }
+                }
+            }
+            if (!best) return null; const { cx, cy } = best; let quad = best.quad;
+            const f = quad.reduce((m, p, i) => p[0] + p[1] < quad[m][0] + quad[m][1] ? i : m, 0); quad = [0, 1, 2, 3].map(i => quad[(f + i) % 4]);
+            const grow = 4; return quad.map(([x, y]) => [x + Math.sign(x - cx) * grow, y + Math.sign(y - cy) * grow].map((v, i) => Math.max(0, Math.min(i ? h - 1 : w - 1, v))));
+        }
+        function warpPaper(src, q) { // q en pixels de l'image source
+            const D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); let W = Math.max(D(q[0], q[1]), D(q[3], q[2])), H = Math.max(D(q[0], q[3]), D(q[1], q[2])); const k = Math.min(1, 1300 / W, 3600 / H); W = Math.max(20, Math.round(W * k)); H = Math.max(20, Math.round(H * k));
+            const [a, b, c, d] = q, dx1 = b[0] - c[0], dx2 = d[0] - c[0], dx3 = a[0] - b[0] + c[0] - d[0], dy1 = b[1] - c[1], dy2 = d[1] - c[1], dy3 = a[1] - b[1] + c[1] - d[1], den = dx1 * dy2 - dx2 * dy1, g = (dx3 * dy2 - dx2 * dy3) / den, e = (dx1 * dy3 - dx3 * dy1) / den;
+            const A = b[0] - a[0] + g * b[0], B = d[0] - a[0] + e * d[0], E = b[1] - a[1] + g * b[1], F = d[1] - a[1] + e * d[1], sw = src.width, sh = src.height, s = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, sw, sh).data;
+            const out = document.createElement('canvas'); out.width = W; out.height = H; const x = out.getContext('2d', { willReadFrequently: true }), im = x.createImageData(W, H), o = im.data;
+            for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const u = (i + .5) / W, v = (j + .5) / H, z = 1 / (g * u + e * v + 1), X = Math.max(0, Math.min(sw - 1.001, (A * u + B * v + a[0]) * z)), Y = Math.max(0, Math.min(sh - 1.001, (E * u + F * v + a[1]) * z)), xi = X | 0, yi = Y | 0, fx = X - xi, fy = Y - yi, p = (yi * sw + xi) * 4, r = p + (yi < sh - 1 ? sw * 4 : 0), t = (j * W + i) * 4; for (let ch = 0; ch < 3; ch++) o[t + ch] = (s[p + ch] * (1 - fx) + s[p + 4 + ch] * fx) * (1 - fy) + (s[r + ch] * (1 - fx) + s[r + 4 + ch] * fx) * fy; o[t + 3] = 255; }
+            x.putImageData(im, 0, 0); return out;
+        }
+        async function loadPhoto(file) {
+            const url = URL.createObjectURL(file), img = new Image();
+            try { await new Promise((ok, ko) => { img.onload = ok; img.onerror = () => ko(new Error('image')); img.src = url; }); const W = img.naturalWidth, H = img.naturalHeight, k = Math.min(1, Math.sqrt(12e6 / (W * H))), c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k); c.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, c.width, c.height); return c; }
+            finally { URL.revokeObjectURL(url); }
+        }
+        function cropTicket(full) {
+            const k = 480 / Math.max(full.width, full.height), s = document.createElement('canvas'); s.width = Math.round(full.width * k); s.height = Math.round(full.height * k); const x = s.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(full, 0, 0, s.width, s.height);
+            const q = findPaper(x.getImageData(0, 0, s.width, s.height).data, s.width, s.height); return q ? warpPaper(full, q.map(p => [p[0] / k, p[1] / k])) : null;
+        }
+        const toJpeg = (c, max, q) => new Promise(ok => { const k = Math.min(1, max / Math.max(c.width, c.height)), o = document.createElement('canvas'); o.width = Math.round(c.width * k); o.height = Math.round(c.height * k); const x = o.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, o.width, o.height); o.toBlob(ok, 'image/jpeg', q); });
+
+        // --- Photos des tickets : gardées sur cet iPhone, à part des comptes ---
+        const photos = (() => {
+            let db = null;
+            const open = () => db ||= new Promise((ok, ko) => { const r = indexedDB.open('serge-tickets', 1); r.onupgradeneeded = () => r.result.createObjectStore('t', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => { db = null; ko(r.error); }; });
+            const run = async (mode, f) => { const d = await open(); return new Promise((ok, ko) => { const t = d.transaction('t', mode), r = f(t.objectStore('t')); t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => ko(t.error); }); };
+            return { put: o => run('readwrite', s => s.put(o)), get: id => run('readonly', s => s.get(id)), all: () => run('readonly', s => s.getAll()), del: id => run('readwrite', s => s.delete(id)), keys: () => run('readonly', s => s.getAllKeys()) };
+        })();
+        const photoName = p => `ticket_${p.date}_${ticketPlain(p.label || 'depense').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'depense'}_${p.amount.toFixed(2).replace('.', '-')}.jpg`;
+        async function sharePhotos(list) {
+            const files = list.map(p => new File([p.data], photoName(p), { type: 'image/jpeg' }));
+            try { if (navigator.canShare?.({ files })) { await navigator.share({ files }); return; } } catch (e) { if (e.name === 'AbortError') return; uiAlert('Le partage n’a pas marché. Réessaie avec moins de tickets.'); return; }
+            for (const f of files) { const u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+        }
+        let photoUrls = [];
+        function closePhotos() { document.getElementById('photos').hidden = true; photoUrls.forEach(u => URL.revokeObjectURL(u)); photoUrls = []; }
+        const photoUrl = p => { const u = URL.createObjectURL(new Blob([p.data], { type: 'image/jpeg' })); photoUrls.push(u); return u; };
+        async function openPhotos(one) {
+            const box = document.getElementById('photos'); let list = [];
+            try { list = (await photos.all()).sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.at - a.at); } catch (e) { uiAlert('Les photos des tickets ne peuvent pas être ouvertes sur cet appareil.'); return; }
+            const p = one && list.find(x => x.id === one); if (one && !p) { uiAlert('Il n’y a pas de photo pour cette dépense.'); return; }
+            photoUrls.forEach(u => URL.revokeObjectURL(u)); photoUrls = []; const months = [...new Set(list.map(x => x.date.slice(0, 7)))], name = m => new Date(m + '-15').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+            const head = (t, back) => mk('div', { class: 's-bank' }, mk('h2', {}, t), btn(back ? 'Retour' : 'Fermer', back || closePhotos));
+            box.replaceChildren(mk('div', { class: 'tk-box' }, p ? [head(`${p.label || 'Ticket'}, ${formatMoneyFr(p.amount)}`, () => openPhotos()), mk('img', { src: photoUrl(p), alt: 'Ticket ' + (p.label || ''), class: 'ph-big' }), btn('Enregistrer ou envoyer cette photo', () => sharePhotos([p]), 's-main'), btn('Supprimer la photo', async () => { if (await uiConfirm('Supprimer la photo de ce ticket ? La dépense reste dans tes comptes.')) { await photos.del(p.id); photoIds.delete(p.id); openPhotos(); } })]
+                : [head('Mes tickets'), mk('p', {}, list.length ? 'Ces photos sont seulement sur cet iPhone. Elles ne sont pas dans la sauvegarde des comptes : enregistre à part celles qui comptent (garantie, remboursement).' : 'Aucune photo pour l’instant. Elles arrivent ici quand tu enregistres une dépense avec la photo du ticket.'),
+                    months.map(m => { const l = list.filter(x => x.date.startsWith(m)); return [mk('div', { class: 's-bank' }, mk('b', {}, name(m)), btn('Tout enregistrer', () => sharePhotos(l))), mk('div', { class: 'ph-grid' }, l.map(x => mk('button', { type: 'button', onclick: () => openPhotos(x.id) }, mk('img', { src: photoUrl(x), alt: '', loading: 'lazy' }), mk('b', {}, formatMoneyFr(x.amount)), mk('small', {}, `${x.label || 'Dépense'}, ${x.date.slice(8)}/${x.date.slice(5, 7)}`))))]; })]));
+            box.hidden = false; box.scrollTop = 0;
+        }
+        let photoIds = new Set(); photos.keys().then(k => { photoIds = new Set(k); }).catch(() => {});
+        // Changement de mois : un salaire ou une charge pas encore passés ne sont pas reportés, on prévient avant
+        async function askCloseMonth() {
+            const p = [...incomeList.filter(i => !i.received && i.amount).map(i => `${i.name} : ${formatMoneyFr(i.amount)}`), ...fixedCategories.flatMap(c => c.items.filter(i => !i.paid && i.amount).map(i => `${i.name} : ${formatMoneyFr(i.amount)}`))];
+            if (p.length && !await uiConfirm(`Attention, ce n’est pas encore passé à la banque :\n\n${p.slice(0, 8).join('\n')}${p.length > 8 ? `\net ${p.length - 8} autres` : ''}\n\nSi tu changes de mois maintenant, ces montants de ${monthEnd()} ne seront plus suivis. Il vaut mieux attendre.\n\nChanger de mois quand même ?`)) return;
+            closeCurrentMonth();
+        }
+        let ticketRun = 0, ticketUrl = '', shotFull = null, shotCrop = null, shotUseCrop = false;
+        async function showShot() { // photo affichée = photo qui sera gardée
+            const run = ticketRun, b = await toJpeg(shotUseCrop ? shotCrop : shotFull, 1800, .72); if (run !== ticketRun || !b) return; if (ticketUrl) URL.revokeObjectURL(ticketUrl); ticketUrl = URL.createObjectURL(b); tk('img').src = ticketUrl;
+            tk('frame').hidden = !shotCrop; tk('frame').textContent = shotUseCrop ? 'Mal cadré ? Garder la photo entière' : 'Recadrer le ticket';
+        }
         const tk = id => document.getElementById('tk-' + id);
-        function closeTicket() { ticketRun++; document.getElementById('ticket').hidden = true; tk('img').removeAttribute('src'); if (ticketUrl) URL.revokeObjectURL(ticketUrl); ticketUrl = ''; tk('file').value = ''; }
+        function closeTicket() { ticketRun++; document.getElementById('ticket').hidden = true; tk('img').removeAttribute('src'); if (ticketUrl) URL.revokeObjectURL(ticketUrl); ticketUrl = ''; tk('file').value = ''; shotFull = shotCrop = null; }
         async function readTicket(file) {
             if (!file) return;
             const run = ++ticketRun; let worker = null, timer; const live = () => run === ticketRun;
-            document.getElementById('ticket').hidden = false; tk('wait').hidden = false; tk('form').hidden = true; tk('img').hidden = false; tk('title').textContent = 'Lecture du ticket'; tk('state').textContent = 'Préparation de la photo…'; tk('bar').style.width = '4%';
+            document.getElementById('ticket').hidden = false; tk('wait').hidden = false; tk('form').hidden = true; tk('img').hidden = false; tk('frame').hidden = true; tk('title').textContent = 'Lecture du ticket'; tk('state').textContent = 'Préparation de la photo…'; tk('bar').style.width = '4%';
             let info = null, why = '';
             try {
-                const { canvas, url } = await ticketCanvas(file); if (!live()) { URL.revokeObjectURL(url); return; }
-                if (ticketUrl) URL.revokeObjectURL(ticketUrl); ticketUrl = url; tk('img').src = url;
+                shotFull = shotCrop = null; const full = await loadPhoto(file); if (!live()) return; shotFull = full;
+                tk('state').textContent = 'Recadrage du ticket…'; await new Promise(r => setTimeout(r, 30)); try { shotCrop = cropTicket(full); } catch (e) { console.warn('cadrage', e); } shotUseCrop = !!shotCrop;
+                await showShot(); if (!live()) return; const canvas = await ticketCanvas(shotCrop || full);
                 if (typeof Tesseract === 'undefined') await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'ocr/tesseract.min.js'; s.onload = ok; s.onerror = () => { s.remove(); ko(new Error('moteur')); }; document.head.append(s); });
                 tk('state').textContent = 'Lecture du ticket…'; const base = new URL('ocr/', location.href).href;
                 const job = (async () => {
@@ -1929,6 +2046,10 @@ html body #simple .s-ok { grid-column: 2 / -1; background: #DCF3E3; color: #1453
                     await worker.setParameters({ tessedit_pageseg_mode: '4', preserve_interword_spaces: '1' });
                     let r = parseTicket((await worker.recognize(canvas, { rotateAuto: true })).data.text);
                     if (!r.sure) { await worker.setParameters({ tessedit_pageseg_mode: '6' }); const r2 = parseTicket((await worker.recognize(canvas, { rotateAuto: true })).data.text); if (r2.sure || !r.amount) r = { ...r2, date: r2.date || r.date, label: r2.label || r.label, kind: r2.kind || r.kind }; else { r.date = r.date || r2.date; } }
+                    if (!r.sure && shotCrop) { // le cadrage a pu couper le total : on relit la photo entière
+                        await worker.setParameters({ tessedit_pageseg_mode: '4' }); const r3 = parseTicket((await worker.recognize(await ticketCanvas(full), { rotateAuto: true })).data.text);
+                        if (r3.sure) { r = { ...r3, date: r3.date || r.date, label: r3.label || r.label, kind: r3.kind || r.kind }; }
+                    }
                     return r;
                 })();
                 info = await Promise.race([job, new Promise((_, ko) => { timer = setTimeout(() => ko(new Error('temps')), 90000); })]);
@@ -1937,7 +2058,7 @@ html body #simple .s-ok { grid-column: 2 / -1; background: #DCF3E3; color: #1453
             if (!live()) return; showTicket(info || { amount: null, sure: false, date: null, label: '', kind: '', others: [] }, why);
         }
         function showTicket(r, why, manual) {
-            tk('title').textContent = manual ? 'Nouvelle dépense' : 'Vérifie le ticket'; tk('img').hidden = !!manual; tk('again').textContent = manual ? '📷 Photo' : 'Reprendre';
+            tk('title').textContent = manual ? 'Nouvelle dépense' : 'Vérifie le ticket'; tk('img').hidden = !!manual; if (manual) tk('frame').hidden = true; tk('keep-line').hidden = !shotFull; tk('keep').checked = !!shotFull; tk('again').textContent = manual ? '📷 Photo' : 'Reprendre';
             tk('wait').hidden = true; tk('form').hidden = false;
             tk('amount').value = r.amount ? r.amount.toFixed(2) : ''; tk('label').value = r.label; tk('date').value = r.date || todayLocalISODate(); tk('checked').checked = false;
             const sel = tk('cat'), cat = ticketCategory(r.label, r.kind); sel.replaceChildren(new Option('Choisis une catégorie', ''), ...budgets.map(b => new Option(`${b.icon || ''} ${b.name}`, b.id))); sel.value = cat;
@@ -1971,7 +2092,7 @@ html body #simple .s-ok { grid-column: 2 / -1; background: #DCF3E3; color: #1453
         document.addEventListener('input', e => { if (e.target.id === 'label-input') showShops('label'); if (e.target.id === 'tk-label') showShops('tk'); });
         document.addEventListener('change', e => { if (e.target.id === 'tk-cat') showShops('tk', shopAll.tk); });
         function openManual() {
-            ticketRun++; document.getElementById('ticket').hidden = false; document.getElementById('ticket').scrollTop = 0;
+            ticketRun++; shotFull = shotCrop = null; document.getElementById('ticket').hidden = false; document.getElementById('ticket').scrollTop = 0;
             showTicket({ amount: null, sure: true, date: todayLocalISODate(), label: '', kind: '', others: [] }, '', true);
         }
         async function saveTicket() {
@@ -1980,8 +2101,10 @@ html body #simple .s-ok { grid-column: 2 / -1; background: #DCF3E3; color: #1453
             if (!budgets.some(b => b.id === categoryId)) { uiAlert('Choisis une catégorie.'); return; }
             if (transactions.some(t => t.amount === amount && localDateOf(t.date) === date) && !await uiConfirm(`Une dépense de ${formatMoneyFr(amount)} existe déjà à cette date.\n\nEnregistrer quand même ?`)) return;
             if (date.slice(0, 7) !== budgetMonthKey && !await uiConfirm('La date de cette dépense n’est pas dans le mois ouvert. La dépense sera comptée dans le mois ouvert.\n\nContinuer ?')) return;
-            transactions.push({ id: 'tx_' + Date.now(), categoryId, amount, label, checked: tk('checked').checked, subCategory: '', date: operationDateToISO(date) });
-            saveData(); closeTicket(); uiAlert(`Dépense enregistrée : ${label ? label + ', ' : ''}${formatMoneyFr(amount)}.`);
+            const id = 'tx_' + Date.now(); let photo = '';
+            if (shotFull && tk('keep').checked) { try { const b = await toJpeg(shotUseCrop ? shotCrop : shotFull, 1800, .72); await photos.put({ id, date, label, amount, at: Date.now(), data: await b.arrayBuffer() }); photoIds.add(id); photo = '\nPhoto du ticket gardée.'; } catch (e) { console.warn('photo', e); photo = '\nAttention : la photo n’a pas pu être gardée.'; } }
+            transactions.push({ id, categoryId, amount, label, checked: tk('checked').checked, subCategory: '', date: operationDateToISO(date) });
+            saveData(); closeTicket(); uiAlert(`Dépense enregistrée : ${label ? label + ', ' : ''}${formatMoneyFr(amount)}.${photo}`);
         }
 
 
@@ -2036,7 +2159,7 @@ html body #simple .s-ok { grid-column: 2 / -1; background: #DCF3E3; color: #1453
         function simpleHome() {
             const t = simpleTotals(), out = [], ym = budgetMonth(), late = nowYm() > ym;
             const noMoney = !t.bank && !incomeList.some(i => i.amount) && !transactions.length, steps = [incomeList.some(i => i.type !== 'credit' && i.amount), fixedCategories.some(c => c.items.some(i => i.amount)), budgets.some(b => b.id !== 'epargne' && b.allocated)];
-            if (late) out.push(mk('section', { class: 's-card s-call' }, mk('h2', {}, 'Un nouveau mois a commencé'), mk('p', {}, `Ton application est encore sur ${monthEnd()}. Vérifie que tout est passé à la banque, puis commence le mois suivant.`), btn('Commencer le mois suivant', () => closeCurrentMonth(), 's-main')));
+            if (late) out.push(mk('section', { class: 's-card s-call' }, mk('h2', {}, 'Un nouveau mois a commencé'), mk('p', {}, `Ton application est encore sur ${monthEnd()}. Vérifie que tout est passé à la banque, puis commence le mois suivant.`), btn('Commencer le mois suivant', () => askCloseMonth(), 's-main')));
             if (noMoney || steps.includes(false)) out.push(mk('section', { class: 's-card s-call' }, mk('h2', {}, noMoney ? 'Bienvenue ! On règle tout ensemble' : 'Il manque quelques réglages'), mk('p', {}, 'Réponds à 4 questions : ce que tu as sur ton compte, ton salaire, tes charges et tes budgets.'), btn(noMoney ? 'Commencer' : 'Compléter', openWizard, 's-main')));
             if (noMoney) return out;
             const first = new Date(), last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate(), days = ym === nowYm() ? last - first.getDate() + 1 : 0;
@@ -2072,10 +2195,11 @@ html body #simple .s-ok { grid-column: 2 / -1; background: #DCF3E3; color: #1453
         }
         function simpleMore() {
             return [card('Protéger mes comptes', mk('p', {}, 'Fais une copie une fois par mois, dans Fichiers ou dans Drive.'), btn('Faire une copie', () => saveToGoogleDrive(), 's-main'), btn('Reprendre une copie', () => document.getElementById('import-file-input').click()), btn('Voir mes comptes dans Excel', () => exportExcel())),
-                card('Changer de mois', mk('p', {}, `Mois en cours : ${budgetMonthLabel()}. À faire quand tout est passé à la banque. L’argent qui reste est gardé pour le mois suivant.`), btn('Commencer le mois suivant', () => closeCurrentMonth()), historyData.length ? btn('Revenir au mois d’avant', () => undoLastClosure()) : null),
+                card('Mes tickets', mk('p', {}, 'Les photos de tickets que tu as gardées.'), btn('🧾 Voir mes tickets', () => openPhotos())),
+                card('Changer de mois', mk('p', {}, `Mois en cours : ${budgetMonthLabel()}. À faire quand tout est passé à la banque. L’argent qui reste est gardé pour le mois suivant.`), btn('Commencer le mois suivant', () => askCloseMonth()), historyData.length ? btn('Revenir au mois d’avant', () => undoLastClosure()) : null),
                 card('Affichage', mk('p', {}, 'L’affichage complet montre tous les onglets : pointage, analyses, épargne, projets, prêts. Tes données restent les mêmes et tu peux revenir ici quand tu veux.'), btn('Passer à l’affichage complet', () => setMode(false))),
                 card('Les mots de l’affichage complet', line('Pointer', 'cocher ce qui est passé à la banque'), line('Rapprochement', 'comparer avec sa banque'), line('Clôturer', 'finir le mois'), line('Prévisionnel', 'ce qui restera en fin de mois')),
-                card('Version 3 du 30/12/2026', mk('p', {}, 'Nouveau : affichage simple, guide en 4 questions, bouton « Je suis à découvert ». Le numéro de version est aussi écrit en haut de l’écran.'))];
+                card('Version 4 du 30/12/2026', mk('p', {}, 'Nouveau : ticket recadré tout seul, photo gardée avec la dépense, avertissement si un salaire ou une charge n’est pas passé quand tu changes de mois.'))];
         }
         function renderSimple() {
             if (!isSimple()) return;
@@ -2091,7 +2215,7 @@ html body #simple .s-ok { grid-column: 2 / -1; background: #DCF3E3; color: #1453
         function editSpend(id) {
             const t = transactions.find(t => t.id === id); if (!t) return;
             const close = () => w.remove(), w = mk('div', { class: 'ui-ask', role: 'dialog', 'aria-modal': true, onclick: e => { if (e.target === w) close(); } }, mk('form', { onsubmit: e => e.preventDefault() }, mk('p', {}, `${t.label || 'Dépense'}\n${formatMoneyFr(t.amount)}, le ${formatShortDate(t.date)}`),
-                btn('Corriger', () => { close(); openModal(t.categoryId, t.id); }, 'ok'), btn(t.checked ? 'Pas encore passé à la banque' : 'C’est passé à la banque', () => { close(); toggleTransactionChecked(t.id); }), btn('Supprimer', () => { close(); deleteTransaction(t.id); }), btn('Fermer', close)));
+                btn('Corriger', () => { close(); openModal(t.categoryId, t.id); }, 'ok'), btn(t.checked ? 'Pas encore passé à la banque' : 'C’est passé à la banque', () => { close(); toggleTransactionChecked(t.id); }), photoIds.has(t.id) && btn('🧾 Voir le ticket', () => { close(); openPhotos(t.id); }), btn('Supprimer', () => { close(); deleteTransaction(t.id); }), btn('Fermer', close)));
             document.body.append(w);
         }
 
