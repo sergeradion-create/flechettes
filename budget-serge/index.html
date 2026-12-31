@@ -482,7 +482,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
         <div class="flex items-center gap-2">
             <div>
                 <p class="text-xs text-gray-500 font-medium">Bonjour 👋</p>
-                <h1 class="text-2xl font-bold text-slate-800">Budget Serge <small id="v-num">V9</small></h1>
+                <h1 class="text-2xl font-bold text-slate-800">Budget Serge <small id="v-num">V10</small></h1>
                 <p id="app-version-label" class="text-xs font-medium mt-0.5">V79 – Budget<br>26/12/2026 – 07h48</p>
             </div>
             <button id="global-alert-badge" onclick="switchTab('historique')" class="hidden items-center justify-center w-8 h-8 rounded-full text-lg animate-pulse" title="Voir les alertes">⚠️</button>
@@ -1883,12 +1883,12 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
             plain.forEach((l, i) => {
                 let here = amounts(l); here.forEach(v => { seen[v] = (seen[v] || 0) + 1; });
                 let p = 0;
-                if (/net a payer|total ttc|total a payer|montant (du|a payer|reel|ttc)|reste a payer|a payer|total eur|total cb/.test(l)) p = 10;
+                if (/net a payer|total ttc|\btot\.? ttc|total a payer|montant (du|a payer|reel|ttc)|reste a payer|a payer|total eur|total cb/.test(l)) p = 10;
                 else if (/\bt[o0]ta[l1i]\b/.test(l)) p = 8;
                 else if (/montant|carte bancaire|\bcb\b|visa|mastercard|sans contact|paiement/.test(l)) p = 6;
                 if (p >= 8) ended = true;
                 if (/par pers|\/ ?pers|par convive|par couvert|chacun/.test(l)) p = -6; // part de chacun, jamais le total
-                else if (/sous.?total|tva|\bh\.?t\b|hors taxe|rendu|monnaie|remise|economi|avantage|cagnott|fidelit|eligible|titre.?rest|ticket.?rest|cumul|points|prix.{0,4}\/|\/ ?(kg|l)\b/.test(l)) p = Math.min(p, 0) - 6;
+                else if (/sous.?total|tva|\bvolume\b|\bh\.?t\b|hors taxe|rendu|monnaie|remise|economi|avantage|cagnott|fidelit|eligible|titre.?rest|ticket.?rest|cumul|points|prix.{0,4}\/|\/ ?(kg|l)\b/.test(l)) p = Math.min(p, 0) - 6;
                 else if (/espece/.test(l)) p = 2;
                 if (!here.length && p >= 8 && plain[i + 1] && !/[a-z]{4}/.test(plain[i + 1])) here = amounts(plain[i + 1]);
                 if (!here.length && p >= 8) { const m = l.match(/(?<![\d.,\/:-])(\d{1,4}) (\d{2})\W*$/); if (m && +m[1]) { here = [+(m[1] + '.' + m[2])]; soft.add(here[0]); p = 7; } } // virgule non lue : à confirmer
@@ -1909,7 +1909,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
                 if (iso <= today && (new Date(today) - new Date(iso)) / 864e5 <= 366) { date = iso; break; }
             }
             // Heure : celle imprimée à côté de la date, elle aide à reconnaître un doublon
-            let time = ''; { const rows = lines.filter(l => /\d ?[\/.\-] ?\d{1,2} ?[\/.\-] ?\d{2}/.test(l)), m = [...rows, ...lines].map(l => l.match(/(?<![\d:.,\/])([01]?\d|2[0-3]) ?[:hH] ?([0-5]\d)(?!\d)/)).find(Boolean); if (m) time = m[1].padStart(2, '0') + ':' + m[2]; }
+            let time = ''; { const rows = lines.map(l => l.replace(/(^|\s)[iIl|](?=\d ?[:hH] ?\d{2})/g, '$11')).filter(l => /\d ?[\/.\-] ?\d{1,2} ?[\/.\-] ?\d{2}/.test(l)), m = [...rows, ...lines].map(l => l.match(/(?<![\w:.,\/])([01]?\d|2[0-3]) ?[:hH] ?([0-5]\d)(?!\d)/)).find(Boolean); if (m) time = m[1].padStart(2, '0') + ':' + m[2]; }
             // Magasin : enseigne connue, sinon première ligne lisible
             const head = plain.slice(0, 8).filter(l => !/titre|ticket/.test(l)).join('\n'), whole = plain.join('\n');
             const shop = TICKET_SHOPS.find(s => ticketWord(head, s[0])) || TICKET_SHOPS.find(s => s[0].length > 5 && !['restaurant', 'pizzeria'].includes(s[0]) && ticketWord(whole, s[0]));
@@ -1923,8 +1923,11 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
             // Preuve la plus forte : volume × prix au litre = total du ticket.
             const useful = plain.filter(l => !/offert|\bbons?\b|remise|\bcts?\b|centimes|points|profite|gagne|cagnott|fidelit|avantage|valable|jusqu/.test(l)).join('\n'), num = s => +s.replace(/\s/g, '').replace(',', '.');
             const litres = [...useful.matchAll(/(\d{1,3}[.,] ?\d{2}) ?l(?:itres?)?\b|(?:volume|litres?|quantite|qte)\D{0,6}(\d{1,3}[.,] ?\d{2})/g)].map(m => num(m[1] || m[2])).filter(v => v >= 4), rates = [...useful.matchAll(/(?<![\d.,])([0-3][.,]\d{3})(?!\d| ?kg)/g)].map(m => num(m[1])).filter(v => v > .5);
-            const fuelName = /\bsp ?-?9[58]\b|sans plomb|gazole|gasoil|gas-oil|\bdiesel\b|super ?ethanol|\be ?-?85\b/, named = fuelName.test(useful), pump = /\bpompe\b|\bpiste\b|\bpistolet\b/.test(useful);
-            const proof = amount && litres.some(l => rates.some(r => Math.abs(l * r - amount) <= Math.max(.06, amount * .015))), fuel = !!(proof || (named && (pump || litres.length || rates.length)) || (pump && litres.length && rates.length));
+            const fuelName = /\bsp ?-?9[58]\b|sans plomb|gazole|gasoil|gas-oil|\bdiesel\b|super ?ethanol|\be ?-?85\b|\bgpl ?-?c?\b|\bbio ?ethanol\b|\bsupercarburant\b/, named = fuelName.test(useful), pump = /\bpompe\b|\bpiste\b|\bpistolet\b/.test(useful);
+            // Plusieurs petits indices ensemble suffisent, car le volume ou le prix au litre sont parfois illisibles ; plusieurs articles avec prix pèsent en sens inverse
+            const pumpNo = /\b(?:pompe|piste|pistolet)\s*(?:n[o°.]*)?\s*:?\s*\d{1,2}\b/.test(useful), hint = re => re.test(useful) ? 1 : 0;
+            const clues = (named ? 2 : 0) + (pumpNo ? 2 : 0) + hint(/\bvolume\b|\blitres?\b|\bqte\b.*\bl\b/) + (litres.length ? 1 : 0) + (rates.length ? 1 : 0) + hint(/\bnumero station\b|\bstation\b(?! de ski)/) + hint(/bonne route/) + hint(/\bdac\b|carburant/) - (items.length > 3 ? 3 : 0);
+            const proof = amount && litres.some(l => rates.some(r => Math.abs(l * r - amount) <= Math.max(.06, amount * .015))), fuel = !!(proof || (named && (pump || litres.length || rates.length)) || (pump && litres.length && rates.length) || clues >= 4);
             const doubt = !fuel && (pump || litres.length > 0 || fuelName.test(whole) || (eat && shop && shop[2] !== 'restaurant')); // indices contradictoires : on demande de vérifier
             return { amount, sure: sure || proved, conf: amount === null ? -99 : score[amount], date, time, label, kind: fuel ? 'essence' : eat ? 'restaurant' : shop ? shop[2] : '', fuel, doubt, others };
         }
@@ -2163,6 +2166,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
                     await worker.setParameters({ tessedit_pageseg_mode: '4', preserve_interword_spaces: '1' });
                     let r = parseTicket((await worker.recognize(canvas, { rotateAuto: true })).data.text);
                     if (!r.sure) { await worker.setParameters({ tessedit_pageseg_mode: '6' }); const r2 = parseTicket((await worker.recognize(canvas, { rotateAuto: true })).data.text); if (r2.sure || !r.amount || r2.conf > r.conf) r = { ...r2, date: r2.date || r.date, time: r2.time || r.time, label: r2.label || r.label, kind: r2.kind || r.kind }; else { r.date = r.date || r2.date; } }
+                    else if (r.doubt && !r.fuel) { await worker.setParameters({ tessedit_pageseg_mode: '6' }); const r2 = parseTicket((await worker.recognize(canvas, { rotateAuto: true })).data.text); if (r2.fuel) r = { ...r, fuel: true, doubt: false, kind: 'essence' }; } // courses ou carburant ? on relit pour trancher
                     if (!r.sure && shotCrop) { // le cadrage a pu couper le total : on relit la photo entière
                         await worker.setParameters({ tessedit_pageseg_mode: '4' }); const r3 = parseTicket((await worker.recognize(await ticketCanvas(full), { rotateAuto: true })).data.text);
                         if (r3.sure || (r3.amount && r3.conf > r.conf)) { r = { ...r3, date: r3.date || r.date, time: r3.time || r.time, label: r3.label || r.label, kind: r3.kind || r.kind }; }
@@ -2340,7 +2344,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
                 card('Changer de mois', mk('p', {}, `Mois en cours : ${budgetMonthLabel()}. À faire quand tout est passé à la banque. L’argent qui reste est gardé pour le mois suivant.`), btn('Commencer le mois suivant', () => askCloseMonth()), historyData.length ? btn('Revenir au mois d’avant', () => undoLastClosure()) : null),
                 card('Affichage', mk('p', {}, 'L’affichage complet montre tous les onglets : pointage, analyses, épargne, projets, prêts. Tes données restent les mêmes et tu peux revenir ici quand tu veux.'), btn('Passer à l’affichage complet', () => setMode(false))),
                 card('Les mots de l’affichage complet', line('Pointer', 'cocher ce qui est passé à la banque'), line('Rapprochement', 'comparer avec sa banque'), line('Clôturer', 'finir le mois'), line('Prévisionnel', 'ce qui restera en fin de mois')),
-                card('Version 9 du 31/12/2026', mk('p', {}, 'Nouveau : un clic quand la photo du ticket est prise, et une alerte si le même ticket est entré deux fois. Depuis la V8 : total TTC vérifié en additionnant les articles.'))];
+                card('Version 10 du 31/12/2026', mk('p', {}, 'Nouveau : les tickets de station-service sont mieux reconnus (GPL compris), même quand une partie du ticket est mal lue. Depuis la V9 : clic photo et alerte doublon.'))];
         }
         function renderSimple() {
             if (!isSimple()) return;
