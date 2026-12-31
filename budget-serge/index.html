@@ -302,7 +302,7 @@ html body #tab-fixes #fixed-categories-container .font-extrabold.text-slate-700 
 <style id="iphone">
 /* Adaptation iPhone : lisibilité, zones tactiles, barre d'onglets en bas. Aucun calcul ici. */
 html { color-scheme: light; -webkit-text-size-adjust: 100%; }
-html body { padding-bottom: 104px; overflow-x: clip; touch-action: manipulation; }
+html body { padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important; overflow-x: clip; touch-action: manipulation; }
 .text-\[8px\], .text-\[9px\] { font-size: 11px !important; line-height: 1.35; }
 .text-\[10px\], .text-\[11px\] { font-size: 12px !important; line-height: 1.4; }
 .text-xs { font-size: 13px; }
@@ -409,7 +409,7 @@ html body #simple .s-ok { grid-column: 2 / -1; background: #DCF3E3; color: #1453
 .s-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .s-steps i { height: 8px; border-radius: 9px; background: #F3CDAE; } .s-steps i.on { background: #C54B00; }
 .s-ask { background: #fff; border-radius: 18px; padding: 14px; display: grid; gap: 10px; } .s-euro { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; } .s-ask input:not([type=checkbox]) { border: 1px solid #94A3B8; border-radius: 12px; padding: 10px 12px; width: 100%; background: #fff; } html body .s-euro input { font-size: 22px !important; font-weight: 800; } .s-tick { display: flex; align-items: center; gap: 10px; font-size: 16px; min-height: 32px; }
 #mode-ask { display: grid; place-items: center; padding: 24px; } #mode-ask > div { max-width: 420px; display: grid; gap: 16px; }
-#toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 140; width: calc(100% - 32px); max-width: 440px; background: #06222E; color: #fff; border-radius: 16px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; } #toast button { color: #FFC39A; font-weight: 800; padding: 0 8px; }
+#toast { position: fixed; left: 50%; transform: translateX(-50%); top: calc(10px + env(safe-area-inset-top)); z-index: 140; box-shadow: 0 6px 22px #0f172a59; width: calc(100% - 32px); max-width: 440px; background: #06222E; color: #fff; border-radius: 16px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; } #toast button { color: #FFC39A; font-weight: 800; padding: 0 8px; }
 .ui-ask form > button { width: 100%; }
 #v-num { font-size: 14px; font-weight: 700; background: #ffffff40; border-radius: 99px; padding: 2px 8px; vertical-align: middle; }
 #ticket, #photos { overflow-x: hidden; } #tk-form label { grid-template-columns: minmax(0, 1fr); }
@@ -482,7 +482,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
         <div class="flex items-center gap-2">
             <div>
                 <p class="text-xs text-gray-500 font-medium">Bonjour 👋</p>
-                <h1 class="text-2xl font-bold text-slate-800">Budget Serge <small id="v-num">V10</small></h1>
+                <h1 class="text-2xl font-bold text-slate-800">Budget Serge <small id="v-num">V11</small></h1>
                 <p id="app-version-label" class="text-xs font-medium mt-0.5">V79 – Budget<br>26/12/2026 – 07h48</p>
             </div>
             <button id="global-alert-badge" onclick="switchTab('historique')" class="hidden items-center justify-center w-8 h-8 rounded-full text-lg animate-pulse" title="Voir les alertes">⚠️</button>
@@ -2344,7 +2344,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
                 card('Changer de mois', mk('p', {}, `Mois en cours : ${budgetMonthLabel()}. À faire quand tout est passé à la banque. L’argent qui reste est gardé pour le mois suivant.`), btn('Commencer le mois suivant', () => askCloseMonth()), historyData.length ? btn('Revenir au mois d’avant', () => undoLastClosure()) : null),
                 card('Affichage', mk('p', {}, 'L’affichage complet montre tous les onglets : pointage, analyses, épargne, projets, prêts. Tes données restent les mêmes et tu peux revenir ici quand tu veux.'), btn('Passer à l’affichage complet', () => setMode(false))),
                 card('Les mots de l’affichage complet', line('Pointer', 'cocher ce qui est passé à la banque'), line('Rapprochement', 'comparer avec sa banque'), line('Clôturer', 'finir le mois'), line('Prévisionnel', 'ce qui restera en fin de mois')),
-                card('Version 10 du 31/12/2026', mk('p', {}, 'Nouveau : les tickets de station-service sont mieux reconnus (GPL compris), même quand une partie du ticket est mal lue. Depuis la V9 : clic photo et alerte doublon.'))];
+                card('Version 11 du 31/12/2026', mk('p', {}, 'Corrigé : le dernier bouton « Passé » n’est plus caché par la barre du bas. Depuis la V10 : tickets de station-service mieux reconnus, GPL compris.'))];
         }
         function renderSimple() {
             if (!isSimple()) return;
