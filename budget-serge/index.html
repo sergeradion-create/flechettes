@@ -302,6 +302,10 @@ html body #tab-fixes #fixed-categories-container .font-extrabold.text-slate-700 
 <style id="iphone">
 /* Adaptation iPhone : lisibilité, zones tactiles, barre d'onglets en bas. Aucun calcul ici. */
 html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+/* Noms entiers : la ligne passe sur deux étages quand le nom est long */
+.tx-row { flex-wrap: wrap; row-gap: 2px; } .tx-row > :first-child { flex: 0 1 auto; max-width: 100%; } .tx-row > :last-child { margin-left: auto; } #tab-variables .truncate, #tab-pass .truncate { white-space: normal; overflow: visible; overflow-wrap: anywhere; } #tab-variables .font-bold { white-space: nowrap; } #tab-variables button, #tab-variables h3, #tab-variables h4, #tab-variables p { white-space: normal !important; }
+#budget-donut { width: 88px; height: 88px; flex: none; } #chart-legend { min-width: 0; margin-left: 12px; }
+.fixed.inset-0.items-end > div { padding-bottom: calc(18px + env(safe-area-inset-bottom)) !important; }
 html body { padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important; overflow-x: clip; touch-action: manipulation; }
 .text-\[8px\], .text-\[9px\] { font-size: 11px !important; line-height: 1.35; }
 .text-\[10px\], .text-\[11px\] { font-size: 12px !important; line-height: 1.4; }
@@ -482,7 +486,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
         <div class="flex items-center gap-2">
             <div>
                 <p class="text-xs text-gray-500 font-medium">Bonjour 👋</p>
-                <h1 class="text-2xl font-bold text-slate-800">Budget Serge <small id="v-num">V11</small></h1>
+                <h1 class="text-2xl font-bold text-slate-800">Budget Serge <small id="v-num">V12</small></h1>
                 <p id="app-version-label" class="text-xs font-medium mt-0.5">V79 – Budget<br>26/12/2026 – 07h48</p>
             </div>
             <button id="global-alert-badge" onclick="switchTab('historique')" class="hidden items-center justify-center w-8 h-8 rounded-full text-lg animate-pulse" title="Voir les alertes">⚠️</button>
@@ -779,7 +783,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
             </div>
 
             <div class="flex items-center justify-between pt-2 border-t border-gray-100">
-                <div class="w-28 h-28">
+                <div class="w-28 h-28" id="budget-donut">
                     <canvas id="budgetChart"></canvas>
                 </div>
                 <div id="chart-legend" class="flex-1 ml-4 space-y-1 text-xs"></div>
@@ -1361,7 +1365,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
                 <p>1. Contrôle du mois et des doublons.</p><p>2. Copie de sécurité avant clôture et export Excel proposé.</p><p>3. Archivage et reports selon les règles actuelles.</p><p>4. Copie de sécurité après clôture.</p><p>5. Partage vers Drive ou Fichiers à lancer après clôture si tu veux une copie hors de l’appli.</p>
             </div>
             <p class="text-[10px] text-slate-700">Les deux copies de sécurité restent récupérables dans Historique. Le solde à reporter est le solde pointé, pas un solde prévisionnel. Les montants non pointés suivent les règles actuelles ; la clôture ouvre le mois suivant ; les échéances sont rattachées au mois budgétaire et les dates réelles des opérations sont conservées.</p>
-            <label class="flex items-start gap-2 text-xs font-semibold"><input id="v58-close-consent" type="checkbox" onchange="renderClosurePreview()">Je confirme le mois sélectionné et les montants à reporter.</label>
+            <label class="flex items-start gap-2 text-xs font-semibold"><input id="v58-close-consent" type="checkbox" onchange="renderClosurePreview()">Coche cette case pour confirmer le mois et les montants. Le bouton « Clôturer » s’allume ensuite.</label>
             <div class="flex gap-2"><button onclick="dismissClosure()" class="flex-1 bg-gray-100 rounded-xl p-3 text-xs font-bold">Annuler</button><button id="v58-close-confirm" onclick="commitClosure()" disabled class="flex-1 rounded-xl p-3 text-xs font-bold text-white disabled:opacity-40" style="background:#008393">Clôturer</button></div>
         </div>
     </div>
@@ -1869,7 +1873,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
             ['carrefour','Carrefour','course'],['leclerc','E.Leclerc','course'],['intermarch','Intermarché','course'],['super u','Super U','course'],['hyper u','Hyper U','course'],['u express','U Express','course'],['auchan','Auchan','course'],['lidl','Lidl','course'],['aldi','Aldi','course'],['casino','Casino','course'],['monoprix','Monoprix','course'],['franprix','Franprix','course'],['grand frais','Grand Frais','course'],['picard','Picard','course'],['biocoop','Biocoop','course'],['boulangerie','Boulangerie','course'],['netto','Netto','course'],['spar','Spar','course'],['boucherie','Boucherie','course'],
             ['totalenergies','TotalEnergies','essence'],['total access','Total Access','essence'],['esso','Esso','essence'],['shell','Shell','essence'],['avia','Avia','essence'],['station service','Station-service','essence'],
             ['leroy merlin','Leroy Merlin','travaux'],['castorama','Castorama','travaux'],['brico','Bricolage','travaux'],['mr.bricolage','Mr.Bricolage','travaux'],['gamm vert','Gamm Vert','travaux'],['weldom','Weldom','travaux'],['point p','Point P','travaux'],
-            ['coiff','Coiffeur','coiffeur'],['pharmacie','Pharmacie',''],['decathlon','Decathlon',''],['action','Action',''],['darty','Darty',''],['fnac','Fnac',''],['boulanger','Boulanger',''],['ikea','Ikea',''],['mcdonald','McDonald’s','restaurant'],['mcdonalds','McDonald’s','restaurant'],['burger king','Burger King','restaurant'],['kfc','KFC','restaurant'],['flunch','Flunch','restaurant'],['buffalo grill','Buffalo Grill','restaurant'],['restaurant','Restaurant','restaurant'],['pizzeria','Pizzeria','restaurant'],['gifi','Gifi',''],['intersport','Intersport',''],['amazon','Amazon',''],['la poste','La Poste',''],['tabac','Tabac','']
+            ['coiff','Coiffeur','coiffeur'],['pharmacie','Pharmacie',''],['decathlon','Decathlon',''],['action','Action',''],['darty','Darty',''],['fnac','Fnac',''],['boulanger','Boulanger',''],['ikea','Ikea',''],['mcdonald','McDonald’s','restaurant'],['mcdonalds','McDonald’s','restaurant'],['burger king','Burger King','restaurant'],['kfc','KFC','restaurant'],['flunch','Flunch','restaurant'],['starbucks','Starbucks','restaurant'],['autogrill','Autogrill','restaurant'],['subway','Subway','restaurant'],['domino','Domino’s','restaurant'],['buffalo grill','Buffalo Grill','restaurant'],['restaurant','Restaurant','restaurant'],['pizzeria','Pizzeria','restaurant'],['gifi','Gifi',''],['intersport','Intersport',''],['amazon','Amazon',''],['la poste','La Poste',''],['tabac','Tabac','']
         ];
         const TICKET_KINDS = { course: /cours|aliment|supermarch/, essence: /essence|carbur|gasoil|gazole/, travaux: /travaux|brico|maison/, coiffeur: /coiff|beaut/, restaurant: /restau|resto/ };
         const ticketPlain = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -1877,7 +1881,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
 
         function parseTicket(text) {
             const lines = String(text).split(/\n/).map(l => l.trim()).filter(Boolean), plain = lines.map(ticketPlain);
-            const amounts = l => [...l.replace(/(\d)[oO](?=[\d,.\s]|$)/g, '$10').matchAll(/(?<![\d.,\/:-])(\d{1,3}(?:[ .]\d{3})+|\d{1,5}) ?[.,] ?(\d{2})(?![\d%\/:]|[.,]\d| ?%)/g)].map(m => +(m[1].replace(/[ .]/g, '') + '.' + m[2])).filter(v => v > 0 && v < 20000);
+            const amounts = l => [...l.replace(/(\d)[oO](?=[\d,.\s]|$)/g, '$10').replace(/(\d) ?€ ?(\d{2})(?!\d|[.,]\d)/g, '$1,$2').matchAll(/(?<![\d.,\/:-])(\d{1,3}(?:[ .]\d{3})+|\d{1,5}) ?[.,] ?(\d{2})(?![\d%\/:]|[.,]\d| ?%)/g)].map(m => +(m[1].replace(/[ .]/g, '') + '.' + m[2])).filter(v => v > 0 && v < 20000);
             // Montant : la ligne « total » / « à payer » l'emporte sur TVA, hors taxe, monnaie rendue, remises...
             const score = {}, seen = {}, soft = new Set(), items = []; let ended = false; const add = (v, p) => { score[v] = Math.max(score[v] ?? -99, p); };
             plain.forEach((l, i) => {
@@ -1888,10 +1892,10 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
                 else if (/montant|carte bancaire|\bcb\b|visa|mastercard|sans contact|paiement/.test(l)) p = 6;
                 if (p >= 8) ended = true;
                 if (/par pers|\/ ?pers|par convive|par couvert|chacun/.test(l)) p = -6; // part de chacun, jamais le total
-                else if (/sous.?total|tva|\bvolume\b|\bh\.?t\b|hors taxe|rendu|monnaie|remise|economi|avantage|cagnott|fidelit|eligible|titre.?rest|ticket.?rest|cumul|points|prix.{0,4}\/|\/ ?(kg|l)\b/.test(l)) p = Math.min(p, 0) - 6;
+                else if (/sous.?total|tva|\bvolume\b|\bh\.?t\b|hors taxe|rendu|monnaie|remise|economi|avantage|cagnott|fidelit|eligible|autorise|titre.?rest|ticket.?rest|cumul|points|prix.{0,4}\/|\/ ?(kg|l)\b/.test(l)) p = Math.min(p, 0) - 6;
                 else if (/espece/.test(l)) p = 2;
                 if (!here.length && p >= 8 && plain[i + 1] && !/[a-z]{4}/.test(plain[i + 1])) here = amounts(plain[i + 1]);
-                if (!here.length && p >= 8) { const m = l.match(/(?<![\d.,\/:-])(\d{1,4}) (\d{2})\W*$/); if (m && +m[1]) { here = [+(m[1] + '.' + m[2])]; soft.add(here[0]); p = 7; } } // virgule non lue : à confirmer
+                if (!here.length && p >= 8) { const m = l.match(/(?<![\d.,\/:-])(\d{1,4}) (\d{2})\W*$/); if (m && +m[1]) { here = [+(m[1] + '.' + m[2])]; soft.add(here[0]); p = 7; } else { const e = l.match(/(?<![\d.,\/:-])(\d{1,4}) ?(?:€|eur\b|euros?\b)/); if (e && +e[1]) here = [+e[1]]; } } // virgule non lue : à confirmer
                 if (!ended && !p && here.length && /[a-z]{3}/.test(l)) items.push(here[here.length - 1]);
                 here.forEach((v, k) => add(v, p - (k < here.length - 1 ? 1 : 0)));
             });
@@ -1902,11 +1906,13 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
             const amount = best === null ? null : sure || proved ? best : (score[best] >= 6 ? best : Math.max(...all.filter(v => score[v] >= 0), 0)) || null;
             // Date : jj/mm/aa, jj-mm-aaaa, jj.mm.aa ; jamais dans le futur, ni plus vieille qu'un an
             const today = todayLocalISODate(); let date = null;
-            for (const m of text.matchAll(/(?<!\d)([0-3]?\d) ?[\/.\-] ?([01]?\d) ?[\/.\-] ?(20\d{2}|\d{2})(?!\d)/g)) {
-                const d = +m[1], mo = +m[2], y = m[3].length === 2 ? 2000 + +m[3] : +m[3], t = new Date(y, mo - 1, d);
-                if (t.getMonth() !== mo - 1 || t.getDate() !== d) continue;
-                const iso = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                if (iso <= today && (new Date(today) - new Date(iso)) / 864e5 <= 366) { date = iso; break; }
+            { // toutes les écritures : 28/12/26, 2026-12-28, 28 décembre 2026, 28DEC26. Une date de validité ou d'offre passe après, une date avec l'heure passe avant.
+                const MOIS = ['jan', 'fe[vb]', 'mar', 'a[vp]r', 'mai|may', 'juin|jun', 'juil|jul', 'aou|aug', 'sep', 'oct', 'nov', 'dec'], found = [];
+                plain.forEach((l, i) => { const add = (d, mo, yy) => { const y = yy < 100 ? 2000 + yy : yy, t = new Date(y, mo - 1, d); if (t.getMonth() !== mo - 1 || t.getDate() !== d) return; const iso = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`; if (iso <= today && (new Date(today) - new Date(iso)) / 864e5 <= 366) found.push({ iso, i, w: (/valable|jusqu|avant le|limite|offre|depuis|a partir|du .* au |echange|garanti|naissance/.test(l) ? -2 : 0) + (/\d ?[:h] ?[0-5]\d/.test(l) ? 1 : 0) }); };
+                    for (const m of l.matchAll(/(?<!\d)(20\d{2})[\/.\-](\d{2})[\/.\-](\d{2})(?!\d)/g)) add(+m[3], +m[2], +m[1]);
+                    for (const m of l.matchAll(/(?<!\d|\d[\/.\-])([0-3]?\d) ?[\/.\-] ?([01]?\d) ?[\/.\-] ?(20\d{2}|\d{2})(?!\d)/g)) add(+m[1], +m[2], +m[3]);
+                    for (const m of l.matchAll(/(?<!\d)([0-3]?\d)(?:er)?[ .\-\/]?([a-z]{3,9})\.?[ .\-\/]?(20\d{2}|\d{2})(?!\d)/g)) { const k = MOIS.findIndex(x => new RegExp('^(?:' + x + ')').test(m[2])); if (k >= 0) add(+m[1], k + 1, +m[3]); } });
+                found.sort((x, y) => y.w - x.w || x.i - y.i); date = found[0]?.iso || null;
             }
             // Heure : celle imprimée à côté de la date, elle aide à reconnaître un doublon
             let time = ''; { const rows = lines.map(l => l.replace(/(^|\s)[iIl|](?=\d ?[:hH] ?\d{2})/g, '$11')).filter(l => /\d ?[\/.\-] ?\d{1,2} ?[\/.\-] ?\d{2}/.test(l)), m = [...rows, ...lines].map(l => l.match(/(?<![\w:.,\/])([01]?\d|2[0-3]) ?[:hH] ?([0-5]\d)(?!\d)/)).find(Boolean); if (m) time = m[1].padStart(2, '0') + ':' + m[2]; }
@@ -1914,7 +1920,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
             const head = plain.slice(0, 8).filter(l => !/titre|ticket/.test(l)).join('\n'), whole = plain.join('\n');
             const shop = TICKET_SHOPS.find(s => ticketWord(head, s[0])) || TICKET_SHOPS.find(s => s[0].length > 5 && !['restaurant', 'pizzeria'].includes(s[0]) && ticketWord(whole, s[0]));
             // Restaurant : le mot en haut du ticket, ou une table / des couverts quand l'enseigne est inconnue
-            const eatName = plain.slice(0, 4).findIndex(l => /\b(restaurant|brasserie|pizzeria|creperie|cafeteria|bistrot?|trattoria|kebab)\b/.test(l) && !/titre|ticket|carte|cheque/.test(l)), eat = eatName >= 0 || (!shop && /\bcouverts? ?[:x]? ?\d|\b\d{1,2} ?couverts?\b|\btable ?(?:n[o°.]?)? ?:? ?\d/.test(whole));
+            const eatName = plain.slice(0, 4).findIndex(l => /\b(restaurant|brasserie|pizzeria|creperie|cafeteria|bistrot?|trattoria|kebab|auberge|sushi|snack|taverne|rotisserie|salon de the)\b/.test(l) && !/titre|ticket|carte|cheque/.test(l)), eat = eatName >= 0 || (!shop && /\bcouverts? ?[:x]? ?\d|\b\d{1,2} ?couverts?\b|\btable ?(?:n[o°.]?)? ?:? ?\d/.test(whole));
             let label = shop && !(eatName >= 0 && ['course', 'restaurant'].includes(shop[2])) ? shop[1] : '';
             if (!label && eatName >= 0) label = lines[eatName].replace(/[^\p{L}\d '&.-]/gu, '').trim().slice(0, 30);
             if (!label) { const l = lines.slice(0, 6).map(x => x.replace(/\s+/g, ' ').replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, '')).find(x => (x.match(/\p{L}/gu) || []).length >= 4 && (x.match(/\p{L}/gu) || []).length / x.length > .6 && !/ticket|bienvenue|merci|facture|siret|\brue\b|avenue|boulevard|\bchemin\b|\broute de\b|^\d+ ?(?:bis|ter)?,? ?(?:place|pl|all[ée]e|impasse|quai|cours|zone|za|zi)\b|t[ée]l/i.test(x)); if (l) label = l.replace(/[^\p{L}\d '&.-]/gu, '').trim().slice(0, 30); }
@@ -1929,7 +1935,15 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
             const clues = (named ? 2 : 0) + (pumpNo ? 2 : 0) + hint(/\bvolume\b|\blitres?\b|\bqte\b.*\bl\b/) + (litres.length ? 1 : 0) + (rates.length ? 1 : 0) + hint(/\bnumero station\b|\bstation\b(?! de ski)/) + hint(/bonne route/) + hint(/\bdac\b|carburant/) - (items.length > 3 ? 3 : 0);
             const proof = amount && litres.some(l => rates.some(r => Math.abs(l * r - amount) <= Math.max(.06, amount * .015))), fuel = !!(proof || (named && (pump || litres.length || rates.length)) || (pump && litres.length && rates.length) || clues >= 4);
             const doubt = !fuel && (pump || litres.length > 0 || fuelName.test(whole) || (eat && shop && shop[2] !== 'restaurant')); // indices contradictoires : on demande de vérifier
-            return { amount, sure: sure || proved, conf: amount === null ? -99 : score[amount], date, time, label, kind: fuel ? 'essence' : eat ? 'restaurant' : shop ? shop[2] : '', fuel, doubt, others };
+            // Contrôle croisé : un chiffre mal lu (7 pris pour 1) se voit si litres × prix, ou la somme des articles, donne un autre total
+            let odd = null; if (amount && !proved) {
+                const calc = fuel && !proof ? litres.flatMap(l => rates.map(r => Math.round(l * r * 100) / 100)).filter(v => v > 1) : []; if (calc.length) odd = calc[0];
+                else if (items.length > 1 && !/remise|reduction|promo|sous.?total/.test(whole) && Math.abs(sum - amount) > .004) { const a1 = sum.toFixed(2), b1 = amount.toFixed(2); if (a1.length === b1.length && [...a1].filter((c, i) => c !== b1[i]).length === 1) odd = sum; }
+                if (odd && !others.includes(odd)) { others.unshift(odd); others.length = Math.min(4, others.length); }
+            }
+            const swiss = /\bchf\b|\bsfr\b/.test(whole), refund = /rembourse?ment|\bavoir\b(?! sur)|retour article|credit client/.test(plain.filter(l => !/satisfait|conditions|sans ticket|avant le|sous \d|delai|possible|aucun/.test(l)).join('\n')) || amounts(whole).length > 0 && plain.some(l => /\btotal\b/.test(l) && /- ?\d+[.,]\d{2}/.test(l));
+            const alert = swiss ? 'le montant (il semble en francs suisses : mets la somme en euros débitée par ta banque)' : refund ? 'le montant (ce ticket semble être un remboursement : ce n’est peut-être pas une dépense)' : '';
+            return { amount, alert, sure: (sure || proved) && !alert && !odd, conf: amount === null ? -99 : score[amount], date, time, label, kind: fuel ? 'essence' : eat ? 'restaurant' : shop ? shop[2] : '', fuel, doubt, others };
         }
         // Un même magasin peut vendre des courses et du carburant : c'est le contenu du ticket qui tranche, pas seulement l'enseigne
         function ticketCategory(label, kind, fuel) {
@@ -2176,6 +2190,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
                 info = await Promise.race([job, new Promise((_, ko) => { timer = setTimeout(() => ko(new Error('temps')), 90000); })]);
             } catch (e) { console.warn('ticket', e); why = e?.message === 'image' ? 'Cette photo ne s’ouvre pas. Reprends-la.' : location.protocol === 'file:' ? 'La lecture des tickets marche seulement avec l’application installée sur l’iPhone. Remplis à la main ici.' : e?.message === 'moteur' ? 'La lecture a besoin d’Internet la première fois. Remplis à la main ou réessaie connecté.' : 'Le ticket n’a pas pu être lu. Remplis à la main ou reprends la photo.'; }
             finally { clearTimeout(timer); try { await worker?.terminate(); } catch (e) {} }
+            if (info && !info.amount && !info.date) { info.label = info.kind ? info.label : ''; why = 'La photo est trop floue ou trop sombre pour être lue. Reprends-la bien à plat, ou remplis à la main.'; }
             if (!live()) return; showTicket(info || { amount: null, sure: false, date: null, label: '', kind: '', others: [] }, why);
         }
         function showTicket(r, why, manual) {
@@ -2183,7 +2198,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
             tk('wait').hidden = true; tk('form').hidden = false;
             tk('amount').value = r.amount ? r.amount.toFixed(2) : ''; tk('label').value = r.label; tk('date').value = r.date || todayLocalISODate(); tk('checked').checked = false;
             const sel = tk('cat'), cat = ticketCategory(r.label, r.kind, manual ? undefined : !!r.fuel); sel.replaceChildren(new Option('Choisis une catégorie', ''), ...budgets.map(b => new Option(`${b.icon || ''} ${b.name}`, b.id))); sel.value = cat;
-            const todo = []; if (!r.amount) todo.push('le montant'); else if (!r.sure) todo.push('le montant (total non repéré avec certitude)'); if (!r.date) todo.push('la date (non trouvée, date du jour mise)'); if (!r.label) todo.push('le magasin'); if (!cat || (r.kind === 'essence' && !r.fuel) || r.doubt) todo.push('la catégorie');
+            const todo = []; if (!r.amount) todo.push('le montant'); else if (r.alert) todo.push(r.alert); else if (!r.sure) todo.push('le montant (total non repéré avec certitude)'); if (!r.date) todo.push('la date (non trouvée, date du jour mise)'); if (!r.label) todo.push('le magasin'); if (!cat || (r.kind === 'essence' && !r.fuel) || r.doubt) todo.push('la catégorie');
             tk('note').textContent = why || (todo.length ? 'À vérifier : ' + todo.join(', ') + '.' : 'Compare avec le ticket avant d’enregistrer.'); tk('note').classList.toggle('warn', !!(why || todo.length));
             tk('others').replaceChildren(...r.others.map(v => { const b = document.createElement('button'); b.type = 'button'; b.textContent = formatMoneyFr(v); b.onclick = () => { tk('amount').value = v.toFixed(2); showDouble(); }; return b; })); tk('others-wrap').hidden = !r.others.length; tk('note').hidden = !!manual; showShops('tk');
             ticketTime = r.time || ''; ticketDated = !!r.date; showDouble();
@@ -2344,7 +2359,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
                 card('Changer de mois', mk('p', {}, `Mois en cours : ${budgetMonthLabel()}. À faire quand tout est passé à la banque. L’argent qui reste est gardé pour le mois suivant.`), btn('Commencer le mois suivant', () => askCloseMonth()), historyData.length ? btn('Revenir au mois d’avant', () => undoLastClosure()) : null),
                 card('Affichage', mk('p', {}, 'L’affichage complet montre tous les onglets : pointage, analyses, épargne, projets, prêts. Tes données restent les mêmes et tu peux revenir ici quand tu veux.'), btn('Passer à l’affichage complet', () => setMode(false))),
                 card('Les mots de l’affichage complet', line('Pointer', 'cocher ce qui est passé à la banque'), line('Rapprochement', 'comparer avec sa banque'), line('Clôturer', 'finir le mois'), line('Prévisionnel', 'ce qui restera en fin de mois')),
-                card('Version 11 du 31/12/2026', mk('p', {}, 'Corrigé : le dernier bouton « Passé » n’est plus caché par la barre du bas. Depuis la V10 : tickets de station-service mieux reconnus, GPL compris.'))];
+                card('Version 12 du 31/12/2026', mk('p', {}, 'Contrôle complet : dates écrites en lettres, prix sans centimes, francs suisses et remboursements signalés, affichage vérifié sur toutes les tailles d’iPhone.'))];
         }
         function renderSimple() {
             if (!isSimple()) return;
@@ -4250,10 +4265,10 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
         // Une ligne de dépense (case à pointer, libellé, montant, modifier, supprimer).
         function renderTxRow(cat, tx) {
             return `
-                <div class="flex justify-between items-center text-xs py-1.5 border-t border-gray-100">
+                <div class="tx-row flex justify-between items-center text-xs py-1.5 border-t border-gray-100">
                     <div class="flex items-center gap-2 min-w-0">
                         <input type="checkbox" ${tx.checked ? 'checked' : ''} onchange="toggleTransactionChecked('${tx.id}')" class="w-3.5 h-3.5 accent-indigo-600 rounded cursor-pointer">
-                        <span class="text-slate-700 font-medium truncate">${tx.label || 'Dépense'}</span>
+                        <span class="text-slate-700 font-medium truncate">${escapeHtml(tx.label || 'Dépense')}</span>
                         ${tx.date ? `<span class="text-[9px] text-gray-400 shrink-0">${formatShortDate(tx.date)}</span>` : ''}
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
@@ -5478,7 +5493,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
 
                 container.insertAdjacentHTML('beforeend', `
                     <div class="bg-gray-50 rounded-2xl p-3 border border-gray-100 space-y-2">
-                        <div class="flex justify-between items-center">
+                        <div class="tx-row flex justify-between items-center">
                             <div class="flex items-center gap-2">
                                 <input type="checkbox" ${inst.paidThisMonth ? 'checked' : ''} ${isFinished ? 'disabled' : ''} onchange="toggleInstallmentPaid('${inst.id}')" class="w-4 h-4 accent-indigo-600 rounded cursor-pointer">
                                 <div>
