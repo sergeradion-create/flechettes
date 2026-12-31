@@ -1,5 +1,5 @@
 // Budget Serge : fonctionne sans Internet après la première ouverture
-const V = 'budget-serge-9', FILES = ['./', 'index.html', 'chart.js', 'xlsx.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png',
+const V = 'budget-serge-10', FILES = ['./', 'index.html', 'chart.js', 'xlsx.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png',
   'ocr/tesseract.min.js', 'ocr/worker.min.js', 'ocr/tesseract-core-simd-lstm.wasm.js', 'ocr/fra.traineddata.gz'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('budget-serge-') && n !== V).map(n => caches.delete(n)))).then(() => self.clients.claim())));

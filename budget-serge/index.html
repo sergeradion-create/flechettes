@@ -376,6 +376,7 @@ html body .shops button.more, #ticket .shops button.more { background: none; tex
 #tk-wait, #tk-form { display: grid; gap: 14px; }
 #tk-state { font-size: 18px; font-weight: 700; text-align: center; }
 .tk-track { height: 10px; border-radius: 9px; background: #E8ECF1; overflow: hidden; } .tk-track i { display: block; height: 100%; background: #C54B00; }
+#tk-double { display: grid; gap: 6px; font-size: 16px; line-height: 1.4; border-radius: 12px; padding: 12px; background: #FDE2E1; color: #7F1D1D; } #tk-double[hidden], #tk-double [hidden] { display: none; }
 #tk-note { font-size: 15px; line-height: 1.4; border-radius: 12px; padding: 10px 12px; background: #E3F4E8; color: #14532D; } #tk-note.warn { background: #FFF1D6; color: #7C2D12; }
 #tk-form label { display: grid; gap: 4px; font-size: 14px; font-weight: 700; } #tk-form label :is(input:not([type=checkbox]), select) { border: 1px solid #94A3B8; border-radius: 12px; padding: 10px 12px; width: 100%; background: #fff; font-weight: 400; }
 #tk-form .tk-line { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 400; }
@@ -419,7 +420,7 @@ html body :is(input[type=date], input[type=month]) { -webkit-appearance: none; a
 #scan { position: fixed; inset: 0; z-index: 170; background: #000; color: #fff; display: flex; flex-direction: column; padding: calc(8px + env(safe-area-inset-top)) 0 calc(8px + env(safe-area-inset-bottom)); } #scan[hidden] { display: none; }
 .sc-top { padding: 4px 18px 10px; display: grid; gap: 8px; text-align: center; font-size: 19px; font-weight: 700; line-height: 1.3; } .sc-track { height: 6px; border-radius: 9px; background: #ffffff33; overflow: hidden; } #sc-bar { display: block; height: 100%; width: 0; background: #4ADE80; }
 .sc-view { position: relative; flex: 1; min-height: 0; } #sc-video, #sc-svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; } #sc-shape { fill: #FFB2742b; stroke: #FF9A4D; stroke-width: 4px; stroke-linejoin: round; vector-effect: non-scaling-stroke; } #sc-shape.ok { fill: #4ADE8033; stroke: #4ADE80; stroke-width: 6px; }
-#sc-help { position: absolute; left: 24px; right: 24px; top: 30%; background: #fff; color: #0F172A; border-radius: 16px; padding: 16px; font-size: 17px; } #sc-help[hidden] { display: none; }
+#sc-help { position: absolute; left: 24px; right: 24px; top: 30%; background: #fff; color: #0F172A; border-radius: 16px; padding: 16px; font-size: 17px; } #sc-help[hidden] { display: none; } #sc-flash { position: absolute; inset: 0; background: #fff; animation: sc-flash .25s ease-out forwards; } #sc-flash[hidden] { display: none; } @keyframes sc-flash { from { opacity: .85; } to { opacity: 0; } }
 .sc-foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 10px 18px 4px; } html body #scan button { min-height: 46px; border-radius: 14px; background: #ffffff26; color: #fff; font-size: 16px; font-weight: 700; padding: 8px 14px; } .sc-foot button:first-child { justify-self: start; } html body #scan #sc-light { justify-self: end; } html body #scan #sc-light[aria-pressed=true] { background: #FDE68A; color: #0F172A; } html body #scan #sc-light[hidden] { display: none; }
 html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; background: #fff; border: 5px solid #000; box-shadow: 0 0 0 4px #fff; padding: 0; } #sc-shot:disabled { opacity: .35; } html body #scan .sc-alt { background: none; text-decoration: underline; font-size: 15px; align-self: center; }
 #photos { position: fixed; inset: 0; z-index: 155; background: #fff; color: #0F172A; overflow-y: auto; font-size: 16px; line-height: 1.4; padding: calc(16px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom)); } #photos[hidden] { display: none; }
@@ -435,6 +436,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
         <div id="tk-wait"><p id="tk-state" role="status"></p><div class="tk-track"><i id="tk-bar"></i></div><button type="button" onclick="closeTicket()">Annuler</button></div>
         <div id="tk-form" hidden>
             <p id="tk-note" role="status"></p>
+            <div id="tk-double" role="alert" hidden><b></b><span></span><button type="button">Voir l’ancien ticket</button></div>
             <label>Montant (€)<input type="number" inputmode="decimal" step="0.01" id="tk-amount"></label>
             <div id="tk-others-wrap"><span>Autres montants lus :</span><div id="tk-others"></div></div>
             <div class="tk-shop"><label>Magasin<input type="text" id="tk-label" autocomplete="off" placeholder="Choisis ci-dessous ou écris un nom"></label><div class="shops" id="tk-shops"></div></div>
@@ -448,7 +450,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
     </div></div>
     <div id="scan" hidden role="dialog" aria-modal="true" aria-label="Photo du ticket">
         <div class="sc-top"><p id="sc-say" role="status"></p><div class="sc-track"><i id="sc-bar"></i></div></div>
-        <div class="sc-view"><video id="sc-video" playsinline muted autoplay></video><svg id="sc-svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><polygon id="sc-shape"/></svg><p id="sc-help" hidden></p></div>
+        <div class="sc-view"><video id="sc-video" playsinline muted autoplay></video><svg id="sc-svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><polygon id="sc-shape"/></svg><p id="sc-help" hidden></p><i id="sc-flash" hidden></i></div>
         <div class="sc-foot"><button type="button" onclick="closeScan()">Annuler</button><button type="button" id="sc-shot" aria-label="Prendre la photo maintenant" onclick="scShoot(scan.quad)"></button><button type="button" id="sc-light" hidden aria-pressed="false" onclick="scLight()">Lampe</button></div>
         <button type="button" class="sc-alt" onclick="takePhoto()">Photo normale ou photo déjà prise</button>
     </div>
@@ -480,7 +482,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
         <div class="flex items-center gap-2">
             <div>
                 <p class="text-xs text-gray-500 font-medium">Bonjour 👋</p>
-                <h1 class="text-2xl font-bold text-slate-800">Budget Serge <small id="v-num">V8</small></h1>
+                <h1 class="text-2xl font-bold text-slate-800">Budget Serge <small id="v-num">V9</small></h1>
                 <p id="app-version-label" class="text-xs font-medium mt-0.5">V79 – Budget<br>26/12/2026 – 07h48</p>
             </div>
             <button id="global-alert-badge" onclick="switchTab('historique')" class="hidden items-center justify-center w-8 h-8 rounded-full text-lg animate-pulse" title="Voir les alertes">⚠️</button>
@@ -1906,6 +1908,8 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
                 const iso = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
                 if (iso <= today && (new Date(today) - new Date(iso)) / 864e5 <= 366) { date = iso; break; }
             }
+            // Heure : celle imprimée à côté de la date, elle aide à reconnaître un doublon
+            let time = ''; { const rows = lines.filter(l => /\d ?[\/.\-] ?\d{1,2} ?[\/.\-] ?\d{2}/.test(l)), m = [...rows, ...lines].map(l => l.match(/(?<![\d:.,\/])([01]?\d|2[0-3]) ?[:hH] ?([0-5]\d)(?!\d)/)).find(Boolean); if (m) time = m[1].padStart(2, '0') + ':' + m[2]; }
             // Magasin : enseigne connue, sinon première ligne lisible
             const head = plain.slice(0, 8).filter(l => !/titre|ticket/.test(l)).join('\n'), whole = plain.join('\n');
             const shop = TICKET_SHOPS.find(s => ticketWord(head, s[0])) || TICKET_SHOPS.find(s => s[0].length > 5 && !['restaurant', 'pizzeria'].includes(s[0]) && ticketWord(whole, s[0]));
@@ -1922,7 +1926,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
             const fuelName = /\bsp ?-?9[58]\b|sans plomb|gazole|gasoil|gas-oil|\bdiesel\b|super ?ethanol|\be ?-?85\b/, named = fuelName.test(useful), pump = /\bpompe\b|\bpiste\b|\bpistolet\b/.test(useful);
             const proof = amount && litres.some(l => rates.some(r => Math.abs(l * r - amount) <= Math.max(.06, amount * .015))), fuel = !!(proof || (named && (pump || litres.length || rates.length)) || (pump && litres.length && rates.length));
             const doubt = !fuel && (pump || litres.length > 0 || fuelName.test(whole) || (eat && shop && shop[2] !== 'restaurant')); // indices contradictoires : on demande de vérifier
-            return { amount, sure: sure || proved, conf: amount === null ? -99 : score[amount], date, label, kind: fuel ? 'essence' : eat ? 'restaurant' : shop ? shop[2] : '', fuel, doubt, others };
+            return { amount, sure: sure || proved, conf: amount === null ? -99 : score[amount], date, time, label, kind: fuel ? 'essence' : eat ? 'restaurant' : shop ? shop[2] : '', fuel, doubt, others };
         }
         // Un même magasin peut vendre des courses et du carburant : c'est le contenu du ticket qui tranche, pas seulement l'enseigne
         function ticketCategory(label, kind, fuel) {
@@ -2035,18 +2039,31 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
             const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(v, Math.max(0, Math.min(W - n, cx - n / 2)), Math.max(0, Math.min(H - n, cy - n / 2)), n, n, 0, 0, n, n); const d = x.getImageData(0, 0, n, n).data; let s = 0;
             for (let j = 1; j < n - 1; j += 2) for (let i = 1; i < n - 1; i++) { const p = (j * n + i) * 4 + 1, l = 4 * d[p] - d[p - 4] - d[p + 4] - d[p - n * 4] - d[p + n * 4]; s += l * l; } return s;
         }
+        // Clic d'appareil photo, fabriqué sur place (aucun fichier son). L'iPhone n'autorise le son qu'après un appui : on le prépare à l'ouverture.
+        let clickAudio = null;
+        function readyClick() { try { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; if (!clickAudio || clickAudio.state === 'closed') clickAudio = new A(); if (clickAudio.state !== 'running') clickAudio.resume().catch(() => {}); } catch (e) {} }
+        async function playClick() {
+            try {
+                const a = clickAudio; if (!a) return; if (a.state !== 'running') await Promise.race([a.resume(), scWait(150)]); if (a.state !== 'running') return;
+                for (const [at, len, freq, vol] of [[0, .035, 2600, .9], [.075, .05, 1500, .7]]) {
+                    const n = Math.round(a.sampleRate * len), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+                    const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); src.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = .8; g.gain.value = vol; src.connect(f).connect(g).connect(a.destination); src.start(a.currentTime + at);
+                }
+            } catch (e) { console.warn('clic', e); }
+        }
         async function scShoot(q) { // plusieurs images de suite, on garde la plus nette
             if (scan.busy) return; scan.busy = true; const run = scan.on, v = scEl('video');
             try {
                 scEl('say').textContent = 'Photo…'; let best = -1; const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; const x = c.getContext('2d', { willReadFrequently: true });
                 for (let i = 0; i < 5; i++) { const s = scSharp(v, q); if (s > best) { best = s; x.drawImage(v, 0, 0); } await scWait(70); if (run !== scan.on) return; }
+                scEl('say').textContent = 'Photo prise ✓'; scEl('flash').hidden = false; await playClick(); await scWait(220); if (run !== scan.on) return;
                 closeScan(); readTicket(c, q);
             } finally { scan.busy = false; }
         }
         function takePhoto() { closeScan(); tk('file').value = ''; tk('file').click(); }
         async function openScan() {
             if (!navigator.mediaDevices?.getUserMedia) { takePhoto(); return; }
-            closeScan(); const run = scan.on, v = scEl('video'), shape = scEl('shape'), say = scEl('say'); scan.quad = null; scan.busy = false;
+            readyClick(); closeScan(); scEl('flash').hidden = true; const run = scan.on, v = scEl('video'), shape = scEl('shape'), say = scEl('say'); scan.quad = null; scan.busy = false;
             document.getElementById('scan').hidden = false; shape.setAttribute('points', ''); shape.classList.remove('ok'); scEl('shot').disabled = true; scEl('light').hidden = true; scEl('bar').style.width = '0'; scEl('help').hidden = true; say.textContent = 'Ouverture de l’appareil photo…';
             try { const s = await scCamera(); if (run !== scan.on) { s.getTracks().forEach(t => t.stop()); return; } scan.stream = s; v.srcObject = s; await v.play(); for (let i = 0; i < 40 && !v.videoWidth; i++) await scWait(50); if (!v.videoWidth) throw new Error('image vide'); }
             catch (e) { if (run !== scan.on) return; console.warn('camera', e); say.textContent = 'L’appareil photo en direct ne s’ouvre pas.'; scEl('help').textContent = e?.name === 'NotAllowedError' ? 'Si l’iPhone demande l’accès à la caméra, touche Autoriser. Sinon, utilise le bouton « Photo normale ».' : 'Utilise le bouton « Photo normale ».'; scEl('help').hidden = false; return; }
@@ -2145,10 +2162,10 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
                     worker = await Tesseract.createWorker('fra', 1, { workerPath: base + 'worker.min.js', corePath: base, langPath: base, workerBlobURL: false, gzip: true, cacheMethod: 'none', logger: m => { if (live() && m.status === 'recognizing text') tk('bar').style.width = Math.round(15 + 85 * m.progress) + '%'; }, errorHandler: () => {} });
                     await worker.setParameters({ tessedit_pageseg_mode: '4', preserve_interword_spaces: '1' });
                     let r = parseTicket((await worker.recognize(canvas, { rotateAuto: true })).data.text);
-                    if (!r.sure) { await worker.setParameters({ tessedit_pageseg_mode: '6' }); const r2 = parseTicket((await worker.recognize(canvas, { rotateAuto: true })).data.text); if (r2.sure || !r.amount || r2.conf > r.conf) r = { ...r2, date: r2.date || r.date, label: r2.label || r.label, kind: r2.kind || r.kind }; else { r.date = r.date || r2.date; } }
+                    if (!r.sure) { await worker.setParameters({ tessedit_pageseg_mode: '6' }); const r2 = parseTicket((await worker.recognize(canvas, { rotateAuto: true })).data.text); if (r2.sure || !r.amount || r2.conf > r.conf) r = { ...r2, date: r2.date || r.date, time: r2.time || r.time, label: r2.label || r.label, kind: r2.kind || r.kind }; else { r.date = r.date || r2.date; } }
                     if (!r.sure && shotCrop) { // le cadrage a pu couper le total : on relit la photo entière
                         await worker.setParameters({ tessedit_pageseg_mode: '4' }); const r3 = parseTicket((await worker.recognize(await ticketCanvas(full), { rotateAuto: true })).data.text);
-                        if (r3.sure || (r3.amount && r3.conf > r.conf)) { r = { ...r3, date: r3.date || r.date, label: r3.label || r.label, kind: r3.kind || r.kind }; }
+                        if (r3.sure || (r3.amount && r3.conf > r.conf)) { r = { ...r3, date: r3.date || r.date, time: r3.time || r.time, label: r3.label || r.label, kind: r3.kind || r.kind }; }
                     }
                     return r;
                 })();
@@ -2164,8 +2181,31 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
             const sel = tk('cat'), cat = ticketCategory(r.label, r.kind, manual ? undefined : !!r.fuel); sel.replaceChildren(new Option('Choisis une catégorie', ''), ...budgets.map(b => new Option(`${b.icon || ''} ${b.name}`, b.id))); sel.value = cat;
             const todo = []; if (!r.amount) todo.push('le montant'); else if (!r.sure) todo.push('le montant (total non repéré avec certitude)'); if (!r.date) todo.push('la date (non trouvée, date du jour mise)'); if (!r.label) todo.push('le magasin'); if (!cat || (r.kind === 'essence' && !r.fuel) || r.doubt) todo.push('la catégorie');
             tk('note').textContent = why || (todo.length ? 'À vérifier : ' + todo.join(', ') + '.' : 'Compare avec le ticket avant d’enregistrer.'); tk('note').classList.toggle('warn', !!(why || todo.length));
-            tk('others').replaceChildren(...r.others.map(v => { const b = document.createElement('button'); b.type = 'button'; b.textContent = formatMoneyFr(v); b.onclick = () => { tk('amount').value = v.toFixed(2); }; return b; })); tk('others-wrap').hidden = !r.others.length; tk('note').hidden = !!manual; showShops('tk');
+            tk('others').replaceChildren(...r.others.map(v => { const b = document.createElement('button'); b.type = 'button'; b.textContent = formatMoneyFr(v); b.onclick = () => { tk('amount').value = v.toFixed(2); showDouble(); }; return b; })); tk('others-wrap').hidden = !r.others.length; tk('note').hidden = !!manual; showShops('tk');
+            ticketTime = r.time || ''; ticketDated = !!r.date; showDouble();
         }
+        // --- Doublons : même montant et même jour, ou même magasin et même montant quand la date du ticket n'a pas été lue. Mois ouvert et mois clôturés. ---
+        let ticketTime = '', ticketDated = true, ticketSaving = false;
+        function sameShop(a, b) { const x = ticketPlain(String(a || '')).trim(), y = ticketPlain(String(b || '')).trim(); if (!x || !y) return false; if (x === y || (Math.min(x.length, y.length) > 3 && (x.includes(y) || y.includes(x)))) return true; const w = x.split(/[^a-z0-9]+/).filter(v => v.length > 4); return w.some(v => y.split(/[^a-z0-9]+/).includes(v)); }
+        function findDouble(amount, date, label, time, dated = true) {
+            if (!(amount > 0) || !date) return null; let best = null;
+            const old = [...transactions, ...historyData.flatMap(m => (m.operations?.transactions || []).map(t => ({ ...t, closed: m.month || 'un mois clôturé' })))];
+            for (const t of old) {
+                if (Math.abs(t.amount - amount) > .004) continue; const day = localDateOf(t.date), shop = sameShop(t.label, label); if (!day) continue;
+                const near = Math.abs(new Date(day) - new Date(date)) / 864e5 <= 31; let level = 0;
+                if (day === date) level = shop && time && t.time === time ? 4 : shop ? (time && t.time && t.time !== time ? 1 : 3) : 2; else if (!dated && shop && near) level = 2;
+                if (level > (best?.level || 0)) best = { t, day, level };
+            }
+            return best;
+        }
+        function doubleText(d) { const t = d.t; return `${t.label || 'Dépense'}, ${formatMoneyFr(t.amount)}, le ${d.day.split('-').reverse().join('/')}${t.time ? ' à ' + t.time : ''}${t.closed ? ` (${t.closed}, mois clôturé)` : ''}`; }
+        const doubleTitle = d => d.level === 4 ? 'Doublon : ce ticket est déjà enregistré.' : d.level === 3 ? 'Doublon probable : même magasin, même montant, même jour.' : d.level === 2 ? 'Attention, peut-être un doublon.' : 'Même magasin, même montant, mais une autre heure.';
+        function showDouble() {
+            const box = tk('double'), d = findDouble(readPositiveAmount('tk-amount'), tk('date').value, tk('label').value, ticketTime, ticketDated); box.hidden = !d; if (!d) return;
+            box.children[0].textContent = '⚠️ ' + doubleTitle(d); box.children[1].textContent = 'Déjà dans tes comptes : ' + doubleText(d) + '.'; box.children[2].hidden = !photoIds.has(d.t.id); box.children[2].onclick = () => openPhotos(d.t.id);
+        }
+        const askDouble = async d => !d || await uiConfirm(`${doubleTitle(d)}\n\nDéjà dans tes comptes :\n${doubleText(d)}\n\nTouche Annuler pour ne pas l’enregistrer une deuxième fois, ou OK si c’est bien une autre dépense.`);
+        document.addEventListener('input', e => { if (['tk-amount', 'tk-label', 'tk-date'].includes(e.target.id)) { if (e.target.id === 'tk-date') ticketDated = true; showDouble(); } });
         const formatMoneyFr = v => v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
         // --- Magasins proposés : d'abord les vôtres (les plus fréquents), puis les enseignes courantes ---
         function shopChoices(catId) {
@@ -2184,7 +2224,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
             shopAll[where] = !!more; const all = [...own, ...known], hit = q && !all.some(l => ticketPlain(l) === q) ? all.filter(l => ticketPlain(l).includes(q)) : all, list = more || (q && hit !== all) ? hit : hit.slice(0, 8);
             box.replaceChildren(...list.map(l => {
                 const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.classList.toggle('mine', own.includes(l)); b.setAttribute('aria-pressed', ticketPlain(l) === q);
-                b.onclick = () => { input.value = l; if (where === 'tk') { const s = TICKET_SHOPS.find(s => s[1] === l), c = ticketCategory(l, s ? s[2] : ''); if (c) tk('cat').value = c; } showShops(where, shopAll[where]); };
+                b.onclick = () => { input.value = l; if (where === 'tk') { const s = TICKET_SHOPS.find(s => s[1] === l), c = ticketCategory(l, s ? s[2] : ''); if (c) tk('cat').value = c; } showShops(where, shopAll[where]); if (where === 'tk') showDouble(); };
                 return b;
             }));
             if (hit.length > list.length || more) { const b = document.createElement('button'); b.type = 'button'; b.className = 'more'; b.textContent = more ? 'Voir moins' : 'Voir tous'; b.onclick = () => showShops(where, !more); box.append(b); }
@@ -2195,15 +2235,16 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
             ticketRun++; shotFull = shotCrop = shotClean = null; document.getElementById('ticket').hidden = false; document.getElementById('ticket').scrollTop = 0;
             showTicket({ amount: null, sure: true, date: todayLocalISODate(), label: '', kind: '', others: [] }, '', true);
         }
-        async function saveTicket() {
+        async function saveTicket() { if (ticketSaving) return; ticketSaving = true; try { await storeTicket(); } finally { ticketSaving = false; } } // deux appuis rapides ne créent pas deux dépenses
+        async function storeTicket() {
             const amount = readPositiveAmount('tk-amount'), categoryId = tk('cat').value, label = tk('label').value.trim(), date = tk('date').value || todayLocalISODate();
             if (amount <= 0) { uiAlert('Indique le montant.'); return; }
             if (!budgets.some(b => b.id === categoryId)) { uiAlert('Choisis une catégorie.'); return; }
-            if (transactions.some(t => t.amount === amount && localDateOf(t.date) === date) && !await uiConfirm(`Une dépense de ${formatMoneyFr(amount)} existe déjà à cette date.\n\nEnregistrer quand même ?`)) return;
+            if (!await askDouble(findDouble(amount, date, label, ticketTime, ticketDated))) return;
             if (date.slice(0, 7) !== budgetMonthKey && !await uiConfirm('La date de cette dépense n’est pas dans le mois ouvert. La dépense sera comptée dans le mois ouvert.\n\nContinuer ?')) return;
             const id = 'tx_' + Date.now(); let photo = '';
             if (shotFull && tk('keep').checked) { try { const b = await toJpeg(shotUseCrop ? shotClean || shotCrop : shotFull, 1800, .72); await photos.put({ id, date, label, amount, at: Date.now(), data: await b.arrayBuffer() }); photoIds.add(id); photo = '\nPhoto du ticket gardée.'; } catch (e) { console.warn('photo', e); photo = '\nAttention : la photo n’a pas pu être gardée.'; } }
-            transactions.push({ id, categoryId, amount, label, checked: tk('checked').checked, subCategory: '', date: operationDateToISO(date) });
+            transactions.push({ id, categoryId, amount, label, checked: tk('checked').checked, subCategory: '', date: operationDateToISO(date), ...(ticketTime ? { time: ticketTime } : {}) });
             saveData(); closeTicket(); uiAlert(`Dépense enregistrée : ${label ? label + ', ' : ''}${formatMoneyFr(amount)}.${photo}`);
         }
 
@@ -2299,7 +2340,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
                 card('Changer de mois', mk('p', {}, `Mois en cours : ${budgetMonthLabel()}. À faire quand tout est passé à la banque. L’argent qui reste est gardé pour le mois suivant.`), btn('Commencer le mois suivant', () => askCloseMonth()), historyData.length ? btn('Revenir au mois d’avant', () => undoLastClosure()) : null),
                 card('Affichage', mk('p', {}, 'L’affichage complet montre tous les onglets : pointage, analyses, épargne, projets, prêts. Tes données restent les mêmes et tu peux revenir ici quand tu veux.'), btn('Passer à l’affichage complet', () => setMode(false))),
                 card('Les mots de l’affichage complet', line('Pointer', 'cocher ce qui est passé à la banque'), line('Rapprochement', 'comparer avec sa banque'), line('Clôturer', 'finir le mois'), line('Prévisionnel', 'ce qui restera en fin de mois')),
-                card('Version 8 du 30/12/2026', mk('p', {}, 'Nouveau : le total TTC n’est plus confondu avec le total par personne, et il est vérifié en additionnant les articles. Depuis la V7 : contour du ticket en direct, photo nettoyée.'))];
+                card('Version 9 du 31/12/2026', mk('p', {}, 'Nouveau : un clic quand la photo du ticket est prise, et une alerte si le même ticket est entré deux fois. Depuis la V8 : total TTC vérifié en additionnant les articles.'))];
         }
         function renderSimple() {
             if (!isSimple()) return;
@@ -4311,7 +4352,9 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
             document.getElementById('modal').classList.add('hidden');
         }
 
-        function saveTransaction() {
+        let txSaving = false;
+        async function saveTransaction() { if (txSaving) return; txSaving = true; try { await storeTransaction(); } finally { txSaving = false; } }
+        async function storeTransaction() {
             const catId = document.getElementById('tx-cat-id').value;
             const editId = document.getElementById('tx-edit-id').value;
             const amount = readPositiveAmount('amount-input');
@@ -4343,6 +4386,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
                     if (dateVal !== localDateOf(tx.date)) tx.date = operationDateToISO(dateVal);
                 }
             } else {
+                if (!await askDouble(findDouble(amount, dateVal, label, ''))) return;
                 transactions.push({
                     id: 'tx_' + Date.now(),
                     categoryId: catId,
