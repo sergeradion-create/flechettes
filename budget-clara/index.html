@@ -394,8 +394,8 @@ html body .shops button.more, #ticket .shops button.more { background: none; tex
 body.simple :is([id^=tab-]:not([id^=tab-btn]), #budget-nav, #backup-reminder, #budget-period-label, #to-simple, #p78-global-alert) { display: none !important; }
 body.simple > div.mb-4.flex.justify-between.items-center button { display: none; }
 body.simple #simple { display: grid; gap: 14px; } #simple *, #wiz *, #mode-ask * { min-width: 0; }
-body.simple #simple-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: 100%; max-width: 480px; z-index: 40; background: #fff; padding: 7px 8px calc(10px + env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; box-shadow: 0 -4px 22px #0f172a26; }
-#simple-nav button { display: grid; justify-items: center; align-content: center; min-height: 56px; border-radius: 14px; font-size: 13px; font-weight: 700; color: #334155; } #simple-nav span { font-size: 20px; } #simple-nav button.on { background: #C54B00; color: #fff; }
+body.simple #simple-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: 100%; max-width: 480px; z-index: 40; background: #fff; padding: 7px 8px calc(10px + env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; box-shadow: 0 -4px 22px #0f172a26; }
+#simple-nav button { display: grid; justify-items: center; align-content: center; min-height: 56px; border-radius: 14px; padding: 4px 1px; white-space: nowrap; font-size: clamp(11px, 3.1vw, 13px); font-weight: 700; color: #334155; } #simple-nav span { font-size: 20px; } #simple-nav button.on { background: #C54B00; color: #fff; }
 .s-card, .s-hero { border-radius: 22px; padding: 18px; background: #fff; box-shadow: 0 2px 10px #0f172a14; color: #0F172A; display: grid; gap: 12px; font-size: 16px; line-height: 1.4; }
 details.s-card { display: block; } details.s-card > * + * { margin-top: 12px; } .s-card summary { font-weight: 700; min-height: 28px; cursor: pointer; }
 .s-card h2 { font-size: 19px; font-weight: 800; line-height: 1.25; } .s-card p { color: #475569; }
@@ -410,6 +410,7 @@ html body #simple .s-ok { grid-column: 2 / -1; background: #DCF3E3; color: #1453
 .s-bud { display: grid; gap: 6px; } .s-bar { height: 10px; border-radius: 9px; background: #E8ECF1; overflow: hidden; } .s-bar i { display: block; height: 100%; background: #15803D; } .s-bar i.bad { background: #BE123C; }
 #wiz, #mode-ask { position: fixed; inset: 0; z-index: 160; background: #FFEFE0; color: #0F172A; overflow: auto; font-size: 17px; line-height: 1.45; } #wiz[hidden], #mode-ask[hidden] { display: none; }
 .s-wiz { max-width: 480px; margin: auto; padding: calc(20px + env(safe-area-inset-top)) 20px calc(30px + env(safe-area-inset-bottom)); display: grid; gap: 16px; } #wiz h1, #mode-ask h1 { font-size: 27px; font-weight: 800; line-height: 1.2; color: #7C2D12; }
+.s-info { background: #DCF3E3; color: #14532D; border-radius: 14px; padding: 12px 14px; display: grid; gap: 8px; } .s-info h2 { font-size: 21px; font-weight: 800; } .s-info.bad { background: #FDE2E1; color: #7F1D1D; } .s-info.tight { background: #FFEDD5; color: #7C2D12; } .s-info.unknown { background: #E8ECF1; color: #0F172A; } .s-info .s-line.total { border-color: currentColor; } .s-chips { display: flex; flex-wrap: wrap; gap: 8px; } html body #wiz .s-chips button { min-height: 44px; border-radius: 99px; background: #fff; padding: 6px 14px; } html body #wiz .s-chips button.on { background: #C54B00; color: #fff; } .s-wiz small { color: #475569; font-size: 15px; } html body #wiz input[type=month] { min-height: 48px; }
 .s-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .s-steps i { height: 8px; border-radius: 9px; background: #F3CDAE; } .s-steps i.on { background: #C54B00; }
 .s-ask { background: #fff; border-radius: 18px; padding: 14px; display: grid; gap: 10px; } .s-euro { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; } .s-ask input:not([type=checkbox]) { border: 1px solid #94A3B8; border-radius: 12px; padding: 10px 12px; width: 100%; background: #fff; } html body .s-euro input { font-size: 22px !important; font-weight: 800; } .s-tick { display: flex; align-items: center; gap: 10px; font-size: 16px; min-height: 32px; }
 #mode-ask { display: grid; place-items: center; padding: 24px; } #mode-ask > div { max-width: 420px; display: grid; gap: 16px; }
@@ -486,7 +487,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
         <div class="flex items-center gap-2">
             <div>
                 <p class="text-xs text-gray-500 font-medium">Bonjour 👋</p>
-                <h1 class="text-2xl font-bold text-slate-800">Budget Clara <small id="v-num">V12</small></h1>
+                <h1 class="text-2xl font-bold text-slate-800">Budget Clara <small id="v-num">V13</small></h1>
                 <p id="app-version-label" class="text-xs font-medium mt-0.5">V79 – Budget<br>26/12/2026 – 07h48</p>
             </div>
             <button id="global-alert-badge" onclick="switchTab('historique')" class="hidden items-center justify-center w-8 h-8 rounded-full text-lg animate-pulse" title="Voir les alertes">⚠️</button>
@@ -500,7 +501,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
 
     <button id="to-simple" type="button" onclick="setMode(true)">🙂 Passer à l’affichage simple</button>
     <main id="simple"></main>
-    <nav id="simple-nav" aria-label="Menu"><button type="button" data-t="accueil" onclick="goSimple('accueil')"><span aria-hidden="true">🏠</span>Accueil</button><button type="button" data-t="depenses" onclick="goSimple('depenses')"><span aria-hidden="true">🛒</span>Dépenses</button><button type="button" data-t="mois" onclick="goSimple('mois')"><span aria-hidden="true">📅</span>Mon mois</button><button type="button" data-t="plus" onclick="goSimple('plus')"><span aria-hidden="true">☰</span>Plus</button></nav>
+    <nav id="simple-nav" aria-label="Menu"><button type="button" data-t="accueil" onclick="goSimple('accueil')"><span aria-hidden="true">🏠</span>Accueil</button><button type="button" data-t="depenses" onclick="goSimple('depenses')"><span aria-hidden="true">🛒</span>Dépenses</button><button type="button" data-t="mois" onclick="goSimple('mois')"><span aria-hidden="true">📅</span>Mon mois</button><button type="button" data-t="projets" onclick="goSimple('projets')"><span aria-hidden="true">🎯</span>Projets</button><button type="button" data-t="plus" onclick="goSimple('plus')"><span aria-hidden="true">☰</span>Plus</button></nav>
     <!-- Navigation Onglets -->
     <div id="budget-nav" class="flex bg-white rounded-2xl p-1 shadow-sm mb-6 border border-gray-100 text-[9px]">
         <button id="tab-btn-recap" onclick="switchTab('recap')" class="flex-1 py-2 font-bold rounded-xl transition bg-indigo-600 text-white">
@@ -2295,7 +2296,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
         function pendingOps() {
             const p = [];
             incomeList.forEach(i => { if (!i.received && i.amount) p.push({ sign: 1, amount: i.amount, name: i.name, what: 'À recevoir', icon: '💶', go: () => toggleIncomeReceived(i.id) }); });
-            fixedCategories.forEach(c => c.items.forEach(i => { if (!i.paid && i.amount) p.push({ sign: -1, amount: i.amount, name: i.name, what: 'Charge du mois', icon: c.icon || '🏠', go: () => toggleFixedItemPaid(c.id, i.id) }); }));
+            fixedCategories.forEach(c => c.items.forEach(i => { if (!i.paid && i.amount) p.push({ sign: -1, amount: i.amount, name: i.name, what: i.goal ? 'À virer sur ton livret' : 'Charge du mois', icon: i.goal?.icon || c.icon || '🏠', go: () => toggleFixedItemPaid(c.id, i.id) }); }));
             installments.forEach(i => { if (i.currentStep <= i.totalSteps && !i.paidThisMonth) p.push({ sign: -1, amount: i.monthlyAmount, name: i.name, what: `Paiement ${i.currentStep} sur ${i.totalSteps}`, icon: '💳', go: () => toggleInstallmentPaid(i.id) }); });
             if (getPassCardUnpaidThisMonth() > 0) p.push({ sign: -1, amount: getPassCardUnpaidThisMonth(), name: 'Carte Pass', what: 'Mensualité', icon: '💳', go: () => togglePassCardPaid() });
             transactions.forEach(t => { if (!t.checked) { const b = budgets.find(b => b.id === t.categoryId); p.push({ sign: -1, amount: t.amount, name: t.label || (b ? b.name : 'Dépense'), what: 'Dépense du ' + formatShortDate(t.date), icon: b?.icon || '🛒', go: () => toggleTransactionChecked(t.id) }); } });
@@ -2350,20 +2351,102 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
             const row = (icon, name, amount, sub, go) => mk('button', { type: 'button', class: 's-op s-tap', onclick: go }, mk('i', {}, icon), mk('div', {}, mk('b', {}, name), sub && mk('small', {}, sub)), mk('b', {}, amount ? formatMoneyFr(amount) : 'à remplir'));
             return [card('Refaire les 4 questions', mk('p', {}, 'Le plus simple pour tout remplir ou tout vérifier d’un coup.'), btn('Ouvrir le guide', openWizard, 's-main')),
                 card('L’argent qui rentre', incomeList.map(i => row('💶', i.name, i.amount, i.amount ? (i.received ? 'déjà reçu' : 'pas encore reçu') : '', () => openIncomeModal(i.id))), btn('＋ Ajouter une rentrée d’argent', () => openIncomeModal())),
-                card('Ce que je paie tous les mois', fixedCategories.map(c => c.items.map(i => row(c.icon || '🏠', i.name, i.amount, i.amount ? (i.paid ? 'déjà payé' : 'pas encore payé') : '', () => openFixedSubCatModal(c.id, i.id)))), fixedCategories.length ? btn('＋ Ajouter une charge', () => openFixedSubCatModal(fixedCategories[0].id)) : null),
+                card('Ce que je paie tous les mois', fixedCategories.map(c => c.items.filter(i => !i.goal || (i.amount && !i.goal.done && !i.goal.gone)).map(i => i.goal ? row(i.goal.icon, i.name, i.amount, i.paid ? 'déjà viré' : 'pas encore viré', () => openGoal(i.id)) : row(c.icon || '🏠', i.name, i.amount, i.amount ? (i.paid ? 'déjà payé' : 'pas encore payé') : '', () => openFixedSubCatModal(c.id, i.id)))), fixedCategories.some(c => c.id !== GOAL_CAT) ? btn('＋ Ajouter une charge', () => openFixedSubCatModal(fixedCategories.find(c => c.id !== GOAL_CAT).id)) : null),
                 card('Mon maximum à dépenser par mois', budgets.filter(b => b.id !== 'epargne').map(b => row(b.icon || '🛒', b.name, b.allocated, '', () => openCategoryModal(b.id))))];
         }
+        // --- Mes projets : on met de côté chaque mois pour un voyage, un achat… ---
+        // Un projet est une charge mensuelle (catégorie « Mes projets ») qui porte en plus un prix et ce qui est déjà mis de côté.
+        // Le reste de l'application (solde, pointage, clôture, copies, annulation) la traite donc comme n'importe quelle charge.
+        const GOAL_CAT = 'mes_projets', GOAL_IDEAS = [['✈️', 'Voyage'], ['🛋️', 'Canapé'], ['🧺', 'Électroménager'], ['🚗', 'Voiture'], ['🎁', 'Noël'], ['🔧', 'Travaux'], ['🎯', 'Autre']];
+        const goalItems = () => fixedCategories.flatMap(c => c.items.filter(i => i.goal && !i.goal.gone));
+        const goalSaved = i => i.goal.done ? roundMoney(i.goal.saved) : roundMoney(i.goal.saved + (i.paid ? i.amount : 0));
+        const goalRest = i => Math.max(0, roundMoney(i.goal.price - goalSaved(i)));
+        const goalMonthly = i => i.amount && i.amount !== i.goal.set ? i.amount : i.goal.monthly; // montant changé dans l'affichage complet
+        const ymText = ym => budgetMonthDate(ym).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+        function goalEnd(rest, monthly, paid) { if (!(rest > 0) || !(monthly > 0)) return null; const n = Math.ceil(rest / monthly - 1e-9); return { n, ym: addMonthsYm(budgetMonth(), n - (paid ? 0 : 1)) }; }
+        // À la clôture : le versement passé rejoint la cagnotte, et le prochain s'arrête quand le prix est atteint
+        function goalsCloseMonth() {
+            fixedCategories.forEach(c => {
+                c.items.forEach(i => { if (!i.goal || i.goal.done || i.goal.gone) return; const g = i.goal; g.monthly = goalMonthly(i); if (i.paid) g.saved = roundMoney(g.saved + i.amount); g.set = i.amount = Math.min(g.monthly, Math.max(0, roundMoney(g.price - g.saved))); });
+                c.items = c.items.filter(i => !i.goal?.gone); c.items.forEach(i => { if (i.goal?.done) i.amount = i.goal.set = 0; });
+            });
+            fixedCategories = fixedCategories.filter(c => c.id !== GOAL_CAT || c.items.length);
+        }
+        // Est-ce gérable ? On regarde un mois normal : ce qui rentre, moins les charges, les paiements en plusieurs fois, les budgets et les autres projets
+        function goalBudget(monthly, skip) {
+            const sum = (l, k) => roundMoney(l.reduce((s, x) => s + (x[k] || 0), 0)), income = sum(incomeList.filter(i => i.type !== 'credit' && !i.exceptional), 'amount');
+            const fixed = roundMoney(sum(fixedCategories.flatMap(c => c.items).filter(i => !i.goal && !i.savingsOneOff), 'amount') + sum(installments.filter(i => i.currentStep <= i.totalSteps), 'monthlyAmount') + getPassCardDueThisMonth());
+            const spend = sum(budgets.filter(b => b.id !== 'epargne'), 'allocated'), others = roundMoney(goalItems().filter(i => i !== skip && !i.goal.done && goalRest(i) > 0).reduce((s, i) => s + goalMonthly(i), 0)), after = roundMoney(income - fixed - spend - others - monthly);
+            return { income, fixed, spend, others, after, level: !income || !spend ? 'unknown' : after < 0 ? 'bad' : after < income * .05 ? 'tight' : 'ok' };
+        }
+        const GOAL_SAYS = { ok: '✅ C’est gérable', tight: '🟠 C’est juste', bad: '❌ C’est trop par mois', unknown: 'ℹ️ Je ne peux pas encore juger' };
+        function simpleGoals() {
+            const all = goalItems(), run = all.filter(i => !i.goal.done), done = all.filter(i => i.goal.done);
+            const out = [card('Mes projets', mk('p', {}, 'Un voyage, un canapé, un lave-linge… Note le prix et ce que tu mets de côté chaque mois.'), run.length > 1 && line('Mis de côté en tout', formatMoneyFr(roundMoney(run.reduce((s, i) => s + goalSaved(i), 0))), 'total'), btn('＋ Nouveau projet', () => openGoal(), 's-main'))];
+            run.forEach(i => {
+                const g = i.goal, s = goalSaved(i), rest = goalRest(i), e = goalEnd(rest, goalMonthly(i), i.paid), pct = Math.min(100, Math.floor(s / g.price * 100));
+                out.push(card(`${g.icon} ${g.name}`, mk('div', { class: 's-bud' }, line(`${formatMoneyFr(s)} sur ${formatMoneyFr(g.price)}`, pct + ' %'), mk('div', { class: 's-bar', role: 'img', 'aria-label': pct + ' %' }, mk('i', { style: `width:${pct}%` }))),
+                    rest ? line('Il manque', formatMoneyFr(rest)) : mk('p', {}, '🎉 Bravo, tu as toute la somme !'),
+                    rest > 0 && line('Par mois', goalMonthly(i) ? formatMoneyFr(goalMonthly(i)) : 'en pause'), rest > 0 && goalMonthly(i) > 0 && mk('p', {}, GOAL_SAYS[goalBudget(goalMonthly(i), i).level]), e && mk('p', {}, `Tu auras la somme en ${ymText(e.ym)}${e.n > 1 ? `, dans ${e.n} versements` : ', au prochain versement'}.`),
+                    rest > 0 && i.amount > 0 && mk('p', {}, i.paid ? `✓ Le versement de ${monthEnd()} est fait.`.replace(/de ([aeiouâéè])/i, 'd’$1') : `Versement de ${monthEnd()} : vire ${formatMoneyFr(i.amount)} sur ton livret, puis touche « C’est viré ».`.replace(/de ([aeiouâéè])/i, 'd’$1')),
+                    rest > 0 && i.amount > 0 && !i.paid && btn('✓ C’est viré', () => { i.paid = true; saveData(); toast(`${g.name} : ${formatMoneyFr(i.amount)} mis de côté`, () => { i.paid = false; saveData(); }); }, 's-ok'),
+                    mk('div', { class: 's-two' }, btn('Modifier', () => openGoal(i.id)), btn('Je l’achète', () => buyGoal(i.id), rest ? '' : 's-main'))));
+            });
+            if (done.length) out.push(card('Projets réalisés', done.map(i => mk('button', { type: 'button', class: 's-op s-tap', onclick: async () => { if (await uiConfirm(`Retirer « ${i.goal.name} » de la liste ? Tes comptes ne changent pas.`)) dropGoal(i); } }, mk('i', {}, i.goal.icon), mk('div', {}, mk('b', {}, i.goal.name), mk('small', {}, 'acheté le ' + formatShortDate(i.goal.done))), mk('b', {}, formatMoneyFr(i.goal.price))))));
+            return out;
+        }
+        function dropGoal(i) { // un versement déjà fait ce mois-ci reste compté jusqu'à la clôture : l'argent a bien quitté le compte
+            if (i.paid && i.amount) i.goal.gone = true; else fixedCategories.forEach(c => { c.items = c.items.filter(x => x !== i); });
+            fixedCategories = fixedCategories.filter(c => c.id !== GOAL_CAT || c.items.length); saveData();
+        }
+        function openGoal(id) {
+            const i = goalItems().find(x => x.id === id), g = i?.goal, box = document.getElementById('wiz'), f = { icon: g?.icon || '🎯', name: g?.name || '', price: g?.price || '', saved: i ? goalSaved(i) : '', monthly: i ? goalMonthly(i) || '' : '' };
+            const n = v => Math.max(0, roundMoney(parseFloat(String(v).replace(',', '.')) || 0)), close = () => { box.hidden = true; box.replaceChildren(); };
+            const field = (k, label, help) => { const x = mk('input', { type: k === 'name' ? 'text' : 'number', inputmode: k === 'name' ? 'text' : 'decimal', step: '0.01', min: '0', maxlength: '60', value: f[k], placeholder: k === 'name' ? 'Par exemple : Voyage en Corse' : '0', 'aria-label': label, id: 'goal-' + k, oninput: e => { f[k] = e.target.value; tell(); } }); return mk('div', { class: 's-ask' }, mk('b', {}, label), help && mk('small', {}, help), k === 'name' ? x : mk('div', { class: 's-euro' }, x, '€')); };
+            const info = mk('div', { class: 's-info', role: 'status' }), when = mk('input', { type: 'month', min: budgetMonth(), 'aria-label': 'Pour quand', id: 'goal-when', onchange: e => { const rest = n(f.price) - n(f.saved), k = ymGap(budgetMonth(), e.target.value) + (i?.paid ? 0 : 1); if (rest > 0 && k > 0) { f.monthly = (Math.ceil(rest / k * 100 - 1e-6) / 100).toFixed(2); document.getElementById('goal-monthly').value = f.monthly; tell(); } else if (e.target.value) uiAlert(rest > 0 ? 'Choisis un mois qui n’est pas encore passé.' : 'Écris d’abord le prix.'); } });
+            const ymGap = (a, b) => { const [y, m] = a.split('-').map(Number), [z, k] = String(b).split('-').map(Number); return (z - y) * 12 + k - m; };
+            function tell() {
+                const price = n(f.price), rest = roundMoney(price - n(f.saved)), m = n(f.monthly), e = goalEnd(rest, m, i?.paid), b = goalBudget(m, i);
+                info.className = 's-info ' + (e ? b.level : ''); if (!e) { info.replaceChildren(mk('p', {}, !price ? 'Écris le prix prévu et ce que tu mets par mois : je te dis si c’est gérable.' : rest <= 0 ? 'Tu as déjà toute la somme.' : `Il manque ${formatMoneyFr(rest)}. Combien peux-tu mettre par mois ?`)); return; }
+                const max = roundMoney(b.after + m);
+                info.replaceChildren(...[mk('h2', {}, GOAL_SAYS[b.level]), mk('p', {}, `Tu auras la somme en ${ymText(e.ym)} (${e.n} versement${e.n > 1 ? 's' : ''}).`), mk('b', {}, 'Ton budget, un mois normal'),
+                    line('Ce qui rentre', formatMoneyFr(b.income)), line('− Charges', formatMoneyFr(b.fixed)), line('− Budgets (courses, essence…)', formatMoneyFr(b.spend)), b.others > 0 && line('− Autres projets', formatMoneyFr(b.others)), line('− Ce projet', formatMoneyFr(m)), line(b.after < 0 ? '= Il te manquerait' : '= Il te resterait', formatMoneyFr(Math.abs(b.after)), 'total'),
+                    b.level === 'bad' && mk('p', {}, max > 0 ? `Ne dépasse pas ${formatMoneyFr(max)} par mois, ou choisis une date plus lointaine.` : 'Ton budget est déjà plein sans ce projet.'), b.level === 'tight' && mk('p', {}, 'Possible, mais il reste peu pour les imprévus.'), b.level === 'unknown' && mk('p', {}, 'Remplis d’abord ton salaire et tes maximums à dépenser dans « Mon mois ».')].filter(Boolean));
+            }
+            const chips = mk('div', { class: 's-chips' }, GOAL_IDEAS.map(([icon, name]) => mk('button', { type: 'button', onclick: ev => { f.icon = icon; const x = document.getElementById('goal-name'); if (name !== 'Autre' && (!x.value || GOAL_IDEAS.some(y => y[1] === x.value))) { x.value = f.name = name; } chips.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === ev.currentTarget)); } }, icon + ' ' + name)));
+            box.replaceChildren(mk('div', { class: 's-wiz' }, mk('h1', {}, i ? 'Modifier le projet' : 'Nouveau projet'), chips, field('name', 'Nom du projet'), field('price', 'Prix prévu', 'Une estimation suffit, tu pourras la changer.'), field('saved', 'Déjà mis de côté', i ? 'Change ce montant si tu as ajouté ou repris de l’argent.' : 'Laisse vide si tu commences.'), field('monthly', 'Ce que je mets par mois'),
+                mk('div', { class: 's-ask' }, mk('b', {}, 'Ou : pour quand ?'), mk('small', {}, 'Facultatif. Choisis un mois, je calcule le montant par mois.'), when), info, mk('small', {}, 'L’application ne déplace pas ton argent : chaque mois, fais le virement vers ton livret dans l’application de ta banque.'),
+                mk('div', { class: 's-two' }, btn('Annuler', close), btn('Enregistrer', save, 's-main')), i && btn('Supprimer ce projet', async () => { if (await uiConfirm(`Supprimer « ${g.name} » ? Les ${formatMoneyFr(goalSaved(i))} mis de côté restent sur ton livret.`)) { close(); dropGoal(i); } })));
+            [...chips.children].forEach(b => b.classList.toggle('on', b.textContent.startsWith(f.icon) && (!!i || false))); box.hidden = false; box.scrollTop = 0; tell();
+            function save() {
+                const name = String(f.name).trim().slice(0, 60), price = n(f.price), saved = n(f.saved), monthly = n(f.monthly);
+                if (!name) { uiAlert('Donne un nom à ton projet.'); return; } if (!price) { uiAlert('Écris le prix de ton projet.'); return; }
+                let x = i; if (!x) { let c = fixedCategories.find(c => c.id === GOAL_CAT); if (!c) { c = { id: GOAL_CAT, name: 'Mes projets', icon: '🎯', items: [] }; fixedCategories.push(c); } x = { id: 'goal_' + Date.now(), amount: 0, paid: false, goal: {} }; c.items.push(x); }
+                x.name = 'Épargne : ' + name; Object.assign(x.goal, { name, icon: f.icon, price, monthly });
+                x.goal.saved = roundMoney(saved - (x.paid ? x.amount : 0)); // le versement du mois déjà fait est compté à part
+                if (!x.paid) x.amount = Math.min(monthly, Math.max(0, roundMoney(price - saved))); x.goal.set = x.amount; // un versement déjà passé à la banque ne change plus
+                close(); saveData(); toast(i ? 'Projet modifié' : 'Projet ajouté');
+            }
+        }
+        async function buyGoal(id) {
+            const i = goalItems().find(x => x.id === id); if (!i || i.goal.done) return; const g = i.goal, saved = goalSaved(i), rest = goalRest(i);
+            if (!await uiConfirm(`Tu achètes « ${g.name} » ?\n\n${saved ? `1. Vire ${formatMoneyFr(saved)} de ton livret vers ton compte. Ce sera noté « à recevoir ».\n2. Vérifie ensuite la dépense, puis enregistre-la.` : 'Vérifie ensuite la dépense, puis enregistre-la.'}${rest ? `\n\nAttention, il manque encore ${formatMoneyFr(rest)}.` : ''}`)) return;
+            if (saved) incomeList.push({ id: 'inc_' + Date.now(), name: 'Retour épargne : ' + g.name, plannedAmount: saved, amount: saved, received: false, type: 'credit', exceptional: true, includeInBudget: false, date: '' });
+            g.saved = saved; g.done = todayLocalISODate(); if (!i.paid) i.amount = g.set = 0; saveData();
+            openManual(); tk('amount').value = g.price.toFixed(2); tk('label').value = g.name; if (g.icon === '🔧' && budgets.some(b => b.id === 'travaux')) tk('cat').value = 'travaux'; showShops('tk'); showDouble();
+        }
+
         function simpleMore() {
             return [card('Protéger mes comptes', mk('p', {}, 'Fais une copie une fois par mois, dans Fichiers ou dans Drive.'), btn('Faire une copie', () => saveToGoogleDrive(), 's-main'), btn('Reprendre une copie', () => document.getElementById('import-file-input').click()), btn('Voir mes comptes dans Excel', () => exportExcel())),
                 card('Mes tickets', mk('p', {}, 'Les photos de tickets que tu as gardées.'), btn('🧾 Voir mes tickets', () => openPhotos())),
                 card('Changer de mois', mk('p', {}, `Mois en cours : ${budgetMonthLabel()}. À faire quand tout est passé à la banque. L’argent qui reste est gardé pour le mois suivant.`), btn('Commencer le mois suivant', () => askCloseMonth()), historyData.length ? btn('Revenir au mois d’avant', () => undoLastClosure()) : null),
                 card('Affichage', mk('p', {}, 'L’affichage complet montre tous les onglets : pointage, analyses, épargne, projets, prêts. Tes données restent les mêmes et tu peux revenir ici quand tu veux.'), btn('Passer à l’affichage complet', () => setMode(false))),
                 card('Les mots de l’affichage complet', line('Pointer', 'cocher ce qui est passé à la banque'), line('Rapprochement', 'comparer avec sa banque'), line('Clôturer', 'finir le mois'), line('Prévisionnel', 'ce qui restera en fin de mois')),
-                card('Version 12 du 31/12/2026', mk('p', {}, 'Contrôle complet : dates écrites en lettres, prix sans centimes, francs suisses et remboursements signalés, affichage vérifié sur toutes les tailles d’iPhone.'))];
+                card('Version 13 du 02/01/2027', mk('p', {}, 'Nouveau : l’onglet Projets. Note le prix d’un voyage ou d’un achat et ce que tu mets de côté chaque mois, l’application calcule la date.'))];
         }
         function renderSimple() {
             if (!isSimple()) return;
-            document.getElementById('simple').replaceChildren(...({ accueil: simpleHome, depenses: simpleSpend, mois: simpleMonth, plus: simpleMore })[simpleTab]().filter(Boolean));
+            document.getElementById('simple').replaceChildren(...({ accueil: simpleHome, depenses: simpleSpend, mois: simpleMonth, projets: simpleGoals, plus: simpleMore })[simpleTab]().filter(Boolean));
             document.querySelectorAll('#simple-nav button').forEach(b => { const on = b.dataset.t === simpleTab; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
         }
         async function fixBank() {
@@ -2382,7 +2465,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
         // --- Le guide en 4 questions. Rien n'est enregistré avant la dernière étape. ---
         function openWizard() {
             wiz = { step: 0, bank: '', over: false, inc: incomeList.filter(i => i.type !== 'credit').map(i => ({ id: i.id, name: i.name, amount: i.amount || '', done: !!i.received })),
-                fix: fixedCategories.flatMap(c => c.items.map(i => ({ cat: c.id, id: i.id, name: i.name, icon: c.icon, amount: i.amount || '', done: !!i.paid }))), bud: budgets.filter(b => b.id !== 'epargne').map(b => ({ id: b.id, name: b.name, icon: b.icon, amount: b.allocated || '' })) };
+                fix: fixedCategories.flatMap(c => c.items.filter(i => !i.goal).map(i => ({ cat: c.id, id: i.id, name: i.name, icon: c.icon, amount: i.amount || '', done: !!i.paid }))), bud: budgets.filter(b => b.id !== 'epargne').map(b => ({ id: b.id, name: b.name, icon: b.icon, amount: b.allocated || '' })) };
             if (!wiz.inc.length) wiz.inc.push({ name: 'Salaire', amount: '', done: false });
             document.getElementById('wiz').hidden = false; drawWizard();
         }
@@ -3731,6 +3814,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
             const named=x=>typeof x.name==='string';
             if(!object(d)||!list(d.items,x=>named(x)&&typeof x.id==='string'&&number(x.allocated))||!list(d.fixedCategories,c=>named(c)&&list(c.items,x=>named(x)&&number(x.amount))))throw new Error('Structure des catégories non valide');
             multiValidate(d);project70Validate(d);
+            if(d.fixedCategories.some(c=>c.items.some(i=>i.goal!==undefined&&(!object(i.goal)||typeof i.goal.name!=='string'||!number(i.goal.price)||i.goal.price<=0||!number(i.goal.saved)||!number(i.goal.monthly)))))throw new Error('Projet invalide');
             const checks={incomeList:x=>named(x)&&number(x.amount),installments:x=>named(x)&&number(x.monthlyAmount)&&number(x.currentStep)&&number(x.totalSteps),transactions:x=>number(x.amount)&&typeof x.categoryId==='string',historyData:x=>typeof x.month==='string',backupHistory:x=>typeof x.type==='string'&&typeof x.date==='string',loans:x=>number(x.principal)&&typeof x.borrower==='string'};
             for(const [k,test] of Object.entries(checks))if(d[k]!==undefined&&!list(d[k],test))throw new Error('Rubrique invalide : '+k);
             if(d.historyData && d.historyData.some(h=>h.livretAAnnualCorrection!==undefined&&!savingsValidRecord(h.livretAAnnualCorrection)))throw new Error('Correction historique Livret A invalide');
@@ -4975,7 +5059,7 @@ html body #scan #sc-shot { width: 70px; height: 70px; border-radius: 50%; backgr
             archiveLoanEntries();
             incomeList = incomeList.filter(i => !i.exceptional || !i.received);
             incomeList.forEach(i => i.received = false);
-            fixedCategories.forEach(c => {c.items=c.items.filter(i=>!(i.savingsOneOff&&i.paid));c.items.forEach(i=>i.paid=false);});
+            fixedCategories.forEach(c => {c.items=c.items.filter(i=>!(i.savingsOneOff&&i.paid));});goalsCloseMonth();fixedCategories.forEach(c=>c.items.forEach(i=>i.paid=false));
             savingsInternal=[];
             livretAWithdrawalsThisMonth = 0;
         }
